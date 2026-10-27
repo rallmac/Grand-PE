@@ -30,6 +30,7 @@ import SuperAdminSignIn from "./pages/SuperAdminSignIn";
 import SuperAdminProtectedRoute from "./components/SuperAdminProtectedRoute";
 import CreateProduct from "./pages/CreateProduct";
 import Settings from "./pages/Settings";
+import Itel from "./pages/Itel";
 
 
 //This file connects all the pages in the application
@@ -67,6 +68,7 @@ function App() {
         <Route path="/settings" element={<Settings />} />
         <Route path="/create-product" element={<AdminProtectedRoute><CreateProduct /></AdminProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/itel" element={<Itel />} />
       </Routes>
     </Router>
   );
