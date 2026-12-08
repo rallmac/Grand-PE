@@ -76,34 +76,49 @@ export default function ExploreSolarPowerSolutions() {
   const [loading, setLoading] = useState(true);
 
 
-  useEffect(() => {
-    const fetchProducts = async () => {
+ useEffect(() => {
+  const fetchProducts = async () => {
 
-      const category = [
-        "Solar Small Equipment",
-        "Inverters",
-        "Batteries",
-        "All-In-One"
-      ];
+    const categories = [
+      "Solar Small Equipment",
+      "Inverters",
+      "Batteries",
+      "All-In-One"
+    ];
 
+    try {
+      const responses = await Promise.all(
+        categories.map(category =>
+          fetch(
+            `${process.env.REACT_APP_API_URL}/products?category=${encodeURIComponent(category)}`
+          )
+        )
+      );
 
-      try{
-        const res = await fetch(
-          `${process.env.REACT_APP_API_URL}/products?category=${encodeURIComponent(category)}`
-        );
+      // Convert all responses to JSON
+      const results = await Promise.all(
+        responses.map(res => {
+          if (!res.ok) {
+            throw new Error(`HTTP error: ${res.status}`);
+          }
+          return res.json();
+        })
+      );
 
-        const data = await res.json();
+      // Combine products from all four categories
+      const allProducts = results.flat();
 
-        setProducts(data);
-      } catch (error){
-        console.error("Failed to fetch products:", error);
-      } finally {
+      setProducts(allProducts);
+
+    } catch (error) {
+      console.error("Failed to fetch products:", error);
+    } finally {
         setLoading(false);
-      }
-    };
+    }
+  };
 
     fetchProducts();
-  }, []); 
+  }, []);
 
   const { addItem } = useCart()
   const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', loop: false, containScroll: 'trimSnaps' })
