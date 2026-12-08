@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
 import { useCart } from '../lib/cart'
 
+
 const featuredItems = [
   {
     id: 'featured-hisense-split-ac',

@@ -79,7 +79,13 @@ export default function ExploreSolarPowerSolutions() {
   useEffect(() => {
     const fetchProducts = async () => {
 
-      const category = "Solar Small Equipment";
+      const category = [
+        "Solar Small Equipment",
+        "Inverters",
+        "Batteries",
+        "All-In-One"
+      ];
+
 
       try{
         const res = await fetch(
