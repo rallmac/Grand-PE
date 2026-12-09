@@ -5,6 +5,8 @@ import { ShoppingCart, Search, Menu, User, X, MapPin, ChevronLeft, ChevronRight,
 import { Link } from 'react-router-dom';
 
 const categoryLinks = [
+  { label: 'All Products', href: '/all-products'},
+  { label: 'Itel', href: '/grand-pe.onrender.com/itel'},
   { label: 'Power Solutions', href: '/categories?type=power-solutions' },
   { label: 'Installation', href: '/categories?type=refrigerator' },
   { label: 'Clean Energy', href: '/categories?type=freezer' },

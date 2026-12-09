@@ -1,5 +1,6 @@
 export const categories = [
-  { name: 'Power Solution', slug: 'power-solutions', image: '/images/itel1.png', filterKey: 'appliances' },
+  { name: 'All Products', slug: 'all-products', image: '/images/itel5.png', filterKey: 'appliances' },
+  { name: 'Power Solution', slug: 'power-solutions', image: '/images/itel10.png', filterKey: 'appliances' },
   { name: 'Installation', slug: 'installation', image: '/images/itel47.png', filterKey: 'appliances' },
   { name: 'Clean Energy', slug: 'clean-energy', image: '/images/itel3.png', filterKey: 'appliances' },
   { name: 'Constant power', slug: 'constant-power', image: '/images/itel24.png', filterKey: 'appliances' },

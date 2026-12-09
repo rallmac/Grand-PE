@@ -18,7 +18,7 @@ import AdminPublicRoute from "./components/AdminPublicRoute";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import Cart from "./pages/Cart";
 import NewSignup from "./pages/NewSignup";
-import IdePage from "./pages/IdePage";
+import AllProducts from "./pages/AllProducts";
 import AdminSignIn from "./pages/AdminSignIn";
 import AdminRegister from "./pages/AdminRegister";
 import AdminSetPassword from "./pages/AdminSetPassword";
@@ -56,7 +56,7 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/new-signup" element={<NewSignup />} />
-        <Route path="/ide-page" element={<IdePage />} />
+        <Route path="/all-products" element={<AllProducts />} />
         <Route path="/admin-signin" element={<AdminPublicRoute><AdminSignIn /></AdminPublicRoute>} />
         <Route path="/admin-register" element={<AdminRegister />} />
         <Route path="/admin-set-password" element={<AdminSetPassword />} />

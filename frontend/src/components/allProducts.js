@@ -1,6 +1,85 @@
-import { Bell, Mic, Search, Heart, ShoppingCart, Home, User } from "lucide-react";
+import { Bell, Mic, Search, Heart, ShoppingCart, Home, User, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useState } from 'react';
+import useEmblaCarousel from 'embla-carousel-react';
+import { useCart } from '../lib/cart';
 
-export default function FurnixaHome() {
+
+function formatNGN(price) {
+  return `NGN ${price.toLocaleString('en-NG')}`
+}
+
+export default function AllProducts() {
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+
+ useEffect(() => {
+  const fetchProducts = async () => {
+
+    const categories = [
+      "Solar Small Equipment",
+      "Inverters",
+      "Batteries",
+      "All-In-One"
+    ];
+
+    try {
+      const responses = await Promise.all(
+        categories.map(category =>
+          fetch(
+            `${process.env.REACT_APP_API_URL}/products?category=${encodeURIComponent(category)}`
+          )
+        )
+      );
+
+      // Convert all responses to JSON
+      const results = await Promise.all(
+        responses.map(res => {
+          if (!res.ok) {
+            throw new Error(`HTTP error: ${res.status}`);
+          }
+          return res.json();
+        })
+      );
+
+      // Combine products from all four categories
+      const allProducts = results.flat();
+
+      setProducts(allProducts);
+
+    } catch (error) {
+      console.error("Failed to fetch products:", error);
+    } finally {
+        setLoading(false);
+    }
+  };
+
+    fetchProducts();
+  }, []);
+
+  const { addItem } = useCart()
+  const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', loop: false, containScroll: 'trimSnaps' })
+  const [canPrev, setCanPrev] = useState(false)
+  const [canNext, setCanNext] = useState(false)
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return
+    setCanPrev(emblaApi.canScrollPrev())
+    setCanNext(emblaApi.canScrollNext())
+  }, [emblaApi])
+
+  useEffect(() => {
+    if (!emblaApi) return
+    onSelect()
+    emblaApi.on('select', onSelect)
+    emblaApi.on('reInit', onSelect)
+    return () => {
+      emblaApi.off('select', onSelect)
+      emblaApi.off('reInit', onSelect)
+    }
+  }, [emblaApi, onSelect])
+
   return (
     <div className="min-h-screen bg-gray-50">
       
@@ -61,7 +140,7 @@ export default function FurnixaHome() {
         {/* HERO */}
         <div className="relative rounded-2xl overflow-hidden">
           <img
-            src="https://images.unsplash.com/photo-1615874959474-d609969a20ed"
+            src="images/itel01.png"
             className="w-full h-[180px] md:h-[300px] object-cover"
           />
           <button className="absolute bottom-4 left-4 bg-black text-white text-sm px-4 py-2 rounded-full">
@@ -84,6 +163,44 @@ export default function FurnixaHome() {
           <h2 className="font-semibold text-lg mb-4">New Arrivals</h2>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {products.map((item) => (
+              <div key={item.id} className="h-full w-[161.73px] shrink-0 pr-[10px]">
+                <div className="relative h-full w-[151.73px]">
+                    <a href={item.href} className="absolute left-0 top-0 block h-[151.74px] w-[151.73px] overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="object-cover w-full h-full"
+                    />
+                  </a>
+
+                  <div className="absolute left-0 right-0 top-[151.74px] min-h-[46px] overflow-hidden pt-[7px]">
+                    <p className="text-[14px] leading-[20px] tracking-[0.102px] text-[#1b1b1b]">{item.name}</p>
+                  </div>
+
+                  <div className="absolute left-0 right-0 top-[198.74px] flex min-h-[43px] items-end pt-[16px]">
+                    <p className="pb-[7px] text-[14px] leading-[20px] tracking-[0.102px] text-[#1b1b1b]">{formatNGN(item.price)}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItem({
+                        productId: item.id,
+                        name: item.name,
+                        price: item.price,
+                        image: item.image,
+                        qty: 1,
+                      })
+                    }
+                    className="absolute left-0 right-0 top-[248.74px] flex items-center justify-center rounded-full border border-[#1b1b1b] py-[9.75px] text-center text-[14px] leading-[20px] tracking-[0.102px] text-[#1b1b1b]"
+                  >
+                    Add To Cart
+                  </button>
+                </div>
+              </div>
+            ))};
+
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}

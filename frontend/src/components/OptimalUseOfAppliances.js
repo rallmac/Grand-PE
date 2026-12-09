@@ -12,7 +12,7 @@ const kitchenItems = [
     nameLine1: 'Complete Lighting of A Big Home',
     nameLine2: 'inch Black (40-…',
     price: 37000000,
-    image: '/images/itel1.png',
+    image: '/images/itel31.png',
     href: 'https://grandpestore.com/product/258',
   },
   {
