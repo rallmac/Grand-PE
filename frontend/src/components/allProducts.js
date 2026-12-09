@@ -160,6 +160,80 @@ export default function AllProducts() {
 
         {/* PRODUCTS */}
         <section className="mt-6">
+          <h2 className="font-semibold text-lg mb-4">
+            New Arrivals
+          </h2>
+
+          {loading ? (
+            <p className="text-gray-500 text-sm">Loading products...</p>
+          ) : products.length === 0 ? (
+            <p className="text-gray-500 text-sm">
+              No products available.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+
+              {products.map((item) => (
+                <div
+                  key={item._id || item.id}
+                  className="bg-white rounded-2xl shadow-sm hover:shadow-md transition p-2 relative"
+                >
+
+                  {/* PRODUCT IMAGE */}
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-full h-32 object-cover rounded-xl"
+                  />
+
+                  {/* FAVOURITE BUTTON */}
+                  <button
+                    type="button"
+                    className="absolute top-3 right-3 bg-white rounded-full p-1 shadow"
+                  >
+                    <Heart size={14} />
+                  </button>
+
+                  {/* PRODUCT NAME */}
+                  <div className="mt-3 text-sm">
+                    <p className="font-medium truncate">
+                      {item.name}
+                    </p>
+                  </div>
+
+                  {/* PRICE AND CART */}
+                  <div className="flex justify-between items-center mt-3 text-sm">
+
+                    <span className="font-semibold">
+                      {formatNGN(item.price)}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addItem({
+                          productId: item._id || item.id,
+                          name: item.name,
+                          price: item.price,
+                          image: item.image,
+                          qty: 1,
+                        })
+                      }
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <ShoppingCart size={16} />
+                    </button>
+
+                  </div>
+
+                </div>
+              ))}
+
+            </div>
+          )}
+        </section>
+
+        {/* <section className="mt-6">
           <h2 className="font-semibold text-lg mb-4">New Arrivals</h2>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -228,7 +302,7 @@ export default function AllProducts() {
               </div>
             ))}
           </div>
-        </section>
+        </section> */}
       </main>
 
       {/* MOBILE BOTTOM NAV */}
