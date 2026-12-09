@@ -1,11 +1,12 @@
-import { Bell, Mic, Search, Heart, ShoppingCart, Home, User, ChevronRight } from "lucide-react";
+import { Bell, Mic, Search, Heart, ShoppingCart, Home, User } from "lucide-react";
 import { useCallback, useEffect, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import { useCart } from '../lib/cart';
 
 
+
 function formatNGN(price) {
-  return `NGN ${price.toLocaleString('en-NG')}`
+  return `₦${Number(price).toLocaleString("en-NG")}`;
 }
 
 export default function AllProducts() {
