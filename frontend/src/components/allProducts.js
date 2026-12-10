@@ -95,8 +95,8 @@ export default function AllProducts() {
               className="w-10 h-10 rounded-full"
             />
             <div className="hidden sm:block">
-              <p className="text-sm font-semibold">Hi Ide</p>
-              <p className="text-xs text-gray-400">Welcome to furnixa</p>
+              <p className="text-sm font-semibold">Hi</p>
+              <p className="text-xs text-gray-400">Welcome to Grand-PE</p>
             </div>
           </div>
 
@@ -155,8 +155,9 @@ export default function AllProducts() {
             All items
           </span>
           <span className="text-gray-400 whitespace-nowrap">Latest Arrivals</span>
-          <span className="text-gray-400 whitespace-nowrap">Table</span>
-          <span className="text-gray-400 whitespace-nowrap">Bed</span>
+          <span className="text-gray-400 whitespace-nowrap">Inverters</span>
+          <span className="text-gray-400 whitespace-nowrap">Batteries</span>
+          <span className="text-gray-400 whitespace-nowrap">All-in-one</span>
         </div>
 
         {/* PRODUCTS */}
