@@ -22,7 +22,8 @@ export default function AllProducts() {
       "Solar Small Equipment",
       "Inverters",
       "Batteries",
-      "All-In-One"
+      "All-In-One",
+      "Solar Panels"
     ];
 
     try {
@@ -141,7 +142,7 @@ export default function AllProducts() {
         {/* HERO */}
         <div className="relative rounded-2xl overflow-hidden">
           <img
-            src="images/itel01.png"
+            src="images/itel_logo_banner.png"
             className="w-full h-[180px] md:h-[300px] object-cover"
           />
           <button className="absolute bottom-4 left-4 bg-black text-white text-sm px-4 py-2 rounded-full">
@@ -158,6 +159,7 @@ export default function AllProducts() {
           <span className="text-gray-400 whitespace-nowrap">Inverters</span>
           <span className="text-gray-400 whitespace-nowrap">Batteries</span>
           <span className="text-gray-400 whitespace-nowrap">All-in-one</span>
+          <span className="text-gray-400 whitespace-nowrap">Solar Panels</span>
         </div>
 
         {/* PRODUCTS */}
