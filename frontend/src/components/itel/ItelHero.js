@@ -18,12 +18,12 @@ function ItelHero() {
         {/* Mobile hero */}
         <source
           media="(max-width: 767px)"
-          srcSet="/images/itel/hero-mobile.jpg"
+          srcSet="/images/itel/mobile_grand_pe_solar_panels_banner.png"
         />
 
         {/* Desktop hero */}
         <img
-          src="/images/itel/hero-desktop_32.png"
+          src="/images/itel/grand_pe_solar_panels_banner.png"
           alt="Featured itel product"
           className="
             block
