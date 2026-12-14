@@ -91,10 +91,13 @@ export default function AllProducts() {
           
           {/* Left */}
           <div className="flex items-center gap-3">
+            <a href='/home'>
             <img
-              src="https://i.pravatar.cc/100"
+              //src="https://i.pravatar.cc/100"
+              src="images/grand_pe_solar.png"
               className="w-10 h-10 rounded-full"
             />
+            </a>
             <div className="hidden sm:block">
               <p className="text-sm font-semibold">Hi</p>
               <p className="text-xs text-gray-400">Welcome to Grand-PE</p>

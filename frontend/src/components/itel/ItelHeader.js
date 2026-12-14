@@ -11,7 +11,7 @@ function ItelHeader() {
         <div className="mx-auto flex h-full w-full max-w-[1280px] items-center justify-end px-4">
           <div className="flex items-center gap-5 text-[10px] text-[#555]">
             <a
-              href="#signin"
+              href="/signin"
               className="transition hover:text-[#f44336]"
             >
               ♙ Sign In
@@ -83,10 +83,10 @@ function ItelHeader() {
           "
         >
           <a
-            href="#products"
+            href="/all-products"
             className="transition hover:text-[#f44336]"
           >
-            Products
+            All Products
           </a>
 
           <a
@@ -97,10 +97,10 @@ function ItelHeader() {
           </a>
 
           <a
-            href="#itel-home"
+            href="/home"
             className="transition hover:text-[#f44336]"
           >
-            itel Home
+            Home
           </a>
 
           <a
