@@ -2,6 +2,7 @@ import { Bell, Mic, Search, Heart, ShoppingCart, Home, User } from "lucide-react
 import { useCallback, useEffect, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import { useCart } from '../lib/cart';
+import  Navbar  from './Navbar'
 
 
 
@@ -138,6 +139,9 @@ export default function AllProducts() {
           </div>
         </div>
       </header>
+
+      {/* PRODUCTS NAVBAR */}
+      <Navbar />
 
       {/* MAIN CONTENT */}
       <main className="max-w-7xl mx-auto px-4 py-6">
