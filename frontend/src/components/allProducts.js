@@ -1,16 +1,12 @@
-import { Bell, Mic, Search, Heart, ShoppingCart, Home, User } from "lucide-react";
+import { Bell, Mic, Search, Heart, ShoppingCart, Home, User, X } from "lucide-react";
 import { useEffect, useState } from 'react';
 import { useCart } from '../lib/cart';
 import Navbar from './Navbar';
 
 
 
-function formatNGN(price) {
-  if (price === "Negotiable" || price === "negotiable") return "Negotiable";
-  const num = typeof price === "number" ? price : Number(price);
-  if (Number.isFinite(num)) return `₦${num.toLocaleString("en-NG")}`;
-  if (price === null || price === undefined || price === "") return "Negotiable";
-  return String(price);
+function formatNGN() {
+  return "Negotiable";
 }
 
 const TABS = [
@@ -27,6 +23,7 @@ export default function AllProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all");
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const [likedProducts, setLikedProducts] = useState(() => {
     try {
       const raw = localStorage.getItem('likedProducts');
@@ -90,6 +87,15 @@ export default function AllProducts() {
     }
   }, [likedProducts]);
 
+  useEffect(() => {
+    if (!selectedProduct) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedProduct(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedProduct]);
+
   const { items: cartItems, addItem } = useCart();
   const cartCount = cartItems.reduce((sum, i) => sum + (i.qty || 0), 0);
 
@@ -108,6 +114,17 @@ export default function AllProducts() {
         next[productId] = true;
       }
       return next;
+    });
+  };
+
+  const handleAddToCart = (item) => {
+    const productId = getProductId(item);
+    addItem({
+      productId,
+      name: item.name,
+      price: "Negotiable",
+      image: item.image,
+      qty: 1,
     });
   };
 
@@ -264,7 +281,16 @@ export default function AllProducts() {
                 return (
                   <div
                     key={productId}
-                    className="bg-white rounded-2xl shadow-sm hover:shadow-md transition p-2 relative"
+                    onClick={() => setSelectedProduct(item)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedProduct(item);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    className="bg-white rounded-2xl shadow-sm hover:shadow-md transition p-2 relative cursor-pointer"
                   >
 
                     {/* PRODUCT IMAGE */}
@@ -277,7 +303,10 @@ export default function AllProducts() {
                     {/* FAVOURITE BUTTON */}
                     <button
                       type="button"
-                      onClick={() => toggleLike(productId)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleLike(productId);
+                      }}
                       className={`absolute top-3 right-3 rounded-full px-2 py-1 shadow flex items-center gap-1 text-xs transition ${
                         liked ? "bg-red-50 text-red-500" : "bg-white text-gray-600 hover:text-red-500"
                       }`}
@@ -304,15 +333,10 @@ export default function AllProducts() {
 
                       <button
                         type="button"
-                        onClick={() =>
-                          addItem({
-                            productId,
-                            name: item.name,
-                            price: item.price,
-                            image: item.image,
-                            qty: 1,
-                          })
-                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAddToCart(item);
+                        }}
                         className={`relative p-2 rounded-full transition ${
                           cartQty > 0
                             ? "bg-[#265073] text-white"
@@ -339,6 +363,81 @@ export default function AllProducts() {
           )}
         </section>
       </main>
+
+      {/* PRODUCT DETAILS POPUP */}
+      {selectedProduct && (() => {
+        const selectedId = getProductId(selectedProduct);
+        const selectedCartQty = getCartQty(selectedId);
+        return (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+            onClick={() => setSelectedProduct(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedProduct.name || 'Product details'}
+          >
+            <div
+              className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(null)}
+                className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-gray-700 shadow hover:bg-gray-100"
+                aria-label="Close product details"
+              >
+                <X size={18} />
+              </button>
+
+              <div className="grid gap-0 md:grid-cols-2">
+                <div className="bg-gray-50 p-4 md:p-6 flex items-center justify-center">
+                  <img
+                    src={selectedProduct.image}
+                    alt={selectedProduct.name}
+                    className="max-h-[420px] w-full rounded-xl object-contain"
+                  />
+                </div>
+
+                <div className="p-5 md:p-6">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#265073]">
+                    {selectedProduct.category || 'Uncategorized'}
+                  </p>
+                  <h3 className="mt-2 text-2xl font-bold text-gray-900">
+                    {selectedProduct.name || 'Product'}
+                  </h3>
+
+                  <p className="mt-3 text-base font-semibold text-gray-900">
+                    Price: <span className="text-[#265073]">{formatNGN(selectedProduct.price)}</span>
+                  </p>
+
+                  <div className="mt-5">
+                    <p className="text-sm font-semibold text-gray-900">Description</p>
+                    <p className="mt-2 text-sm leading-6 text-gray-600 whitespace-pre-line">
+                      {selectedProduct.description || 'No description available for this product.'}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <button
+                      type="button"
+                      onClick={() => handleAddToCart(selectedProduct)}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#265073] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#1f3e59]"
+                    >
+                      <ShoppingCart size={16} />
+                      Add to cart
+                    </button>
+                    {selectedCartQty > 0 && (
+                      <span className="text-sm text-gray-500">
+                        In cart: <span className="font-semibold text-gray-800">{selectedCartQty}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* MOBILE BOTTOM NAV */}
       <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-white rounded-full shadow-lg py-3 flex justify-around md:hidden">
