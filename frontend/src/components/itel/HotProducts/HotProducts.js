@@ -3,24 +3,24 @@ import HotProductCard from "./HotProductCard";
 
 const hotProducts = [
   {
-    name: "BudsAir 5e",
-    description: "Soft Sound, Softer Fit",
-    image: "/images/itel/BudsAir_5e_desktop.png",
+    name: "1.6KW Hybrid Inverter",
+    description: "Reliable Power for Everyday Needs",
+    image: "/images/itel/ITEL%201.6KW%20Hybrid%20Inverter.png",
   },
   {
-    name: "Smart Watch Fit O23 Plus",
-    description: "Emoji Your Energy",
-    image: "/images/itel/pc_Smart_Watch_Fit_O23_Plus_638_478.png",
+    name: "10KWH 48V Battery",
+    description: "Long-Lasting Energy Storage",
+    image: "/images/itel/ITEL%2010KWH%2048V%20Battery.png",
   },
   {
-    name: "SUPER 26 Ultra",
-    description: "144Hz Vision, 6-Year Unbeatable",
-    image: "/images/itel/super-26-ultra-desktop.png",
+    name: "620W PV Panel",
+    description: "High-Efficiency Solar Harvesting",
+    image: "/images/itel/Itel%20620W%20PV%20Panel.png",
   },
   {
-    name: "POWER 70",
-    description: "10000mAh Mega Battery",
-    image: "/images/itel/Power_70_desktop.png",
+    name: "Power Go Pro",
+    description: "Portable Power, Anywhere You Go",
+    image: "/images/itel/ITEL%20Power%20Go%20Pro.png",
   },
 ];
 
@@ -59,7 +59,7 @@ function HotProducts() {
           "
         >
 
-          {/* PowerPulse */}
+          {/* Featured solar product */}
           <article
             className="
               relative
@@ -79,27 +79,19 @@ function HotProducts() {
 
             {/* Product image */}
             <img
-              src="/images/itel/powerpulse-turbo60.png"
-              alt="PowerPulse Turbo60"
+              src="/images/itel/ITEL%20Power%20Tank%201000W.png"
+              alt="ITEL Power Tank 1000W"
               className="
                 absolute
                 inset-0
                 h-full
                 w-full
-                object-cover
+                object-contain
                 object-center
-              "
-            />
-
-            {/* Optional subtle overlay */}
-            <div
-              className="
-                absolute
-                inset-0
-                bg-gradient-to-b
-                from-white/10
-                via-transparent
-                to-transparent
+                p-5
+                pt-28
+                md:p-8
+                md:pt-32
               "
             />
 
@@ -124,7 +116,7 @@ function HotProducts() {
             >
               <h3
                 className="
-                  max-w-[260px]
+                  max-w-[280px]
                   text-[25px]
                   font-bold
                   leading-[1.05]
@@ -134,9 +126,9 @@ function HotProducts() {
                   md:text-[32px]
                 "
               >
-                PowerPulse
+                Power Tank
                 <br />
-                Turbo60
+                1000W
               </h3>
 
               <p
@@ -150,7 +142,7 @@ function HotProducts() {
                   md:text-[15px]
                 "
               >
-                Just Fast, Fully Powered
+                Heavy-Duty Backup Power
               </p>
 
               <button
@@ -163,7 +155,7 @@ function HotProducts() {
                   rounded-full
                   border
                   border-[#222]
-                  bg-white/30
+                  bg-white/80
                   px-5
                   py-2
                   text-[11px]
@@ -171,7 +163,7 @@ function HotProducts() {
                   text-[#222]
                   backdrop-blur-[2px]
                   transition
-                  hover:bg-white/80
+                  hover:bg-white
 
                   md:mt-5
                   md:px-6

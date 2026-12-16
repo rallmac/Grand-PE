@@ -27,6 +27,7 @@ function HotProductCard({
           items-center
           justify-center
           overflow-hidden
+          bg-[#fcfcfc]
           px-4
           pt-3
 
@@ -40,9 +41,12 @@ function HotProductCard({
           className="
             h-[135px]
             w-full
+            max-w-[240px]
             object-contain
+            object-center
 
             md:h-[190px]
+            md:max-w-[280px]
           "
         />
       </div>

@@ -38,7 +38,7 @@ function ItelHome() {
             md:tracking-[-0.6px]
           "
         >
-          itel Home
+          itel Solar Solutions
         </h2>
 
 
@@ -50,69 +50,62 @@ function ItelHome() {
             w-full
             overflow-hidden
             rounded-[12px]
-            bg-[#f5f5f5]
+            bg-[#f7f7f7]
 
             md:rounded-[18px]
           "
         >
 
-          {/* Store image */}
-          <img
-            src="/images/itel/itel-home.jpg"
-            alt="itel Home store"
-            className="
-              block
-              h-[175px]
-              w-full
-              object-cover
+          {/* Product image */}
+          <div className="flex items-center justify-center px-4 py-6 md:px-10 md:py-10">
+            <img
+              src="/images/itel/ITEL%20Power%20Tank.png"
+              alt="itel Power Tank solar power system"
+              className="
+                block
+                h-[220px]
+                w-full
+                max-w-[900px]
+                object-contain
+                object-center
 
-              md:h-[390px]
-            "
-          />
-
-
-          {/* Subtle bottom overlay */}
-          <div
-            className="
-              absolute
-              inset-x-0
-              bottom-0
-              h-[35%]
-              bg-gradient-to-t
-              from-white/20
-              to-transparent
-            "
-          />
+                sm:h-[300px]
+                md:h-[420px]
+                lg:h-[480px]
+              "
+            />
+          </div>
 
 
           {/* Image content */}
           <div
             className="
-              absolute
-              inset-x-0
-              bottom-3
               flex
               flex-col
               items-center
+              px-4
+              pb-6
               text-center
-              text-[#111]
+              text-[#1a1a1a]
 
-              md:bottom-7
+              md:pb-8
             "
           >
 
             <p
               className="
-                mb-1
-                text-[7px]
+                mb-3
+                max-w-[420px]
+                text-[12px]
                 font-semibold
                 leading-tight
 
-                md:mb-2
-                md:text-[13px]
+                md:mb-4
+                md:max-w-none
+                md:text-[16px]
               "
             >
-              itel Home provides reliable customer service
+              Reliable solar power solutions for homes, shops, and businesses
             </p>
 
 
@@ -125,17 +118,17 @@ function ItelHome() {
                 rounded-full
                 border
                 border-[#333]
-                bg-white/90
-                px-3
-                py-1
-                text-[6px]
+                bg-white
+                px-5
+                py-2
+                text-[10px]
                 transition
-                hover:bg-white
+                hover:bg-[#f5f5f5]
 
                 md:gap-5
-                md:px-[14px]
-                md:py-[6px]
-                md:text-[9px]
+                md:px-[18px]
+                md:py-[9px]
+                md:text-[12px]
               "
             >
               <span>Learn More</span>

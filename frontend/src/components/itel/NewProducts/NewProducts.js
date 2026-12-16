@@ -4,19 +4,19 @@ import ProductCard from "./ProductCard";
 
 const products = [
   {
-    name: "CITY 200s",
-    description: "Pay Light, Play Strong",
-    image: "/images/itel/city-200s.png",
+    name: "8KW Hybrid Inverter",
+    description: "Smart Conversion, Stable Output",
+    image: "/images/itel/ITEL%208KW%20Hybrid%20Inverter.png",
   },
   {
-    name: "A300+",
-    description: "Two Screens. More Possibilities",
-    image: "/images/itel/A300-desktop.png",
+    name: "5KWH 24V Battery",
+    description: "Compact Storage for Home Systems",
+    image: "/images/itel/ITEL%205KWH%2024V%20Battery.png",
   },
   {
-    name: "Buds 5",
-    description: "32dB ANC Redefines Silence",
-    image: "/images/itel/buds-5.png",
+    name: "410W PV Panel",
+    description: "Efficient Solar for Every Roof",
+    image: "/images/itel/Itel%20410W%20PV%20Panel.png",
   },
 ];
 
@@ -73,11 +73,11 @@ function NewProducts() {
           "
         >
 
-          {/* Featured Power 80 */}
+          {/* Featured solar product */}
           <FeaturedProduct
-            name="POWER 80"
-            description="No Case. Still Tough"
-            image="/images/itel/power-80-desktop.png"
+            name="ITEL 12KW Hybrid Inverter"
+            description="Power More. Save More. Live Better."
+            image="/images/itel/ITEL%2012KW%20Hybrid%20Inverter.png"
           />
 
           {/* Other products */}

@@ -23,6 +23,7 @@ function ProductCard({ name, description, image }) {
           items-center
           justify-center
           overflow-hidden
+          bg-[#fcfcfc]
           px-3
           pt-3
 
@@ -35,11 +36,13 @@ function ProductCard({ name, description, image }) {
           alt={name}
           className="
             h-[105px]
-            w-[90%]
+            w-full
+            max-w-[180px]
             object-contain
+            object-center
 
             md:h-[220px]
-            md:w-[90%]
+            md:max-w-[280px]
           "
         />
       </div>

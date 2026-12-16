@@ -1,19 +1,19 @@
 import React from "react";
 
-function FeaturedProduct({ name, description, image }) {
+function FeaturedProduct({ name, description, image, mobileImage }) {
   return (
     <article
       className="
         col-span-2
         flex
-        min-h-[148px]
+        min-h-[170px]
         items-center
         justify-between
         overflow-hidden
         rounded-[14px]
         bg-white
-        px-5
-        py-3
+        px-4
+        py-4
 
         md:col-span-3
         md:min-h-[340px]
@@ -35,7 +35,7 @@ function FeaturedProduct({ name, description, image }) {
         <h3
           className="
             mb-1
-            text-[12px]
+            text-[14px]
             font-bold
             leading-tight
             tracking-[-0.3px]
@@ -52,7 +52,7 @@ function FeaturedProduct({ name, description, image }) {
         <p
           className="
             mb-3
-            text-[7px]
+            text-[9px]
             text-[#777]
 
             md:mb-5
@@ -67,14 +67,14 @@ function FeaturedProduct({ name, description, image }) {
           className="
             flex
             items-center
-            gap-5
+            gap-4
             rounded-full
             border
             border-[#222]
             bg-white
             px-4
-            py-[5px]
-            text-[7px]
+            py-[6px]
+            text-[8px]
             font-normal
             text-[#222]
             transition
@@ -98,8 +98,8 @@ function FeaturedProduct({ name, description, image }) {
       <div
         className="
           flex
-          h-[145px]
-          w-[57%]
+          h-[160px]
+          w-[58%]
           items-center
           justify-center
 
@@ -107,15 +107,21 @@ function FeaturedProduct({ name, description, image }) {
           md:w-[52%]
         "
       >
-        <img
-          src={image}
-          alt={name}
-          className="
-            h-full
-            w-full
-            object-contain
-          "
-        />
+        <picture className="flex h-full w-full items-center justify-center">
+          {mobileImage && (
+            <source media="(max-width: 767px)" srcSet={mobileImage} />
+          )}
+          <img
+            src={image}
+            alt={name}
+            className="
+              h-full
+              w-full
+              object-contain
+              object-center
+            "
+          />
+        </picture>
       </div>
     </article>
   );

@@ -24,12 +24,16 @@ function ItelHero() {
         {/* Desktop hero */}
         <img
           src="/images/itel/grand_pe_solar_panels_banner.png"
-          alt="Featured itel product"
+          alt="itel solar panels banner"
           className="
             block
             h-auto
+            min-h-[260px]
             w-full
             object-cover
+            object-center
+            md:min-h-[420px]
+            lg:min-h-[560px]
           "
         />
 

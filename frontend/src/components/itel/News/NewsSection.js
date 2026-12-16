@@ -2,10 +2,10 @@ import React from "react";
 import NewsList from "./NewsList";
 
 const news = [
-  "ITEL X PANTONE COLOR OF THE YEAR 2026 SMART ACCESSORIES PARTNERSHIP...",
-  "itel's BudsNeo 3 Crowned Golden Winner at French Design Awards for Sleek Design and...",
-  "itel Nigeria Hosts Smart Ring Fans Experience Hangout at itel Home Store in Lagos",
-  "itel Launches Power 70 Smartphone: Redefining Long-lasting Battery with...",
+  "ITEL SOLAR POWERS HOMES AND BUSINESSES WITH RELIABLE ENERGY SOLUTIONS...",
+  "Discover the right inverter and battery combination for uninterrupted backup power...",
+  "itel's solar panels deliver efficient performance for modern homes and small businesses",
+  "From portable power to full backup systems, itel solar keeps you powered every day...",
 ];
 
 function NewsSection() {
@@ -67,7 +67,7 @@ function NewsSection() {
             <NewsList items={news} />
           </div>
 
-          {/* Pantone image */}
+          {/* Product highlight image */}
           <div
             className="
               order-1
@@ -75,19 +75,23 @@ function NewsSection() {
               md:order-2
             "
           >
-            <img
-              src="/images/itel/news-pantone.jpg"
-              alt="itel Pantone Color of the Year 2026"
-              className="
-                block
-                aspect-square
-                w-full
-                rounded-[24px]
-                object-cover
+            <div className="overflow-hidden rounded-[24px] bg-[#f5f5f5] md:rounded-[28px]">
+              <img
+                src="/images/itel/itel_power_tank_solar_power.png"
+                alt="itel solar power equipment"
+                className="
+                  block
+                  aspect-[4/5]
+                  w-full
+                  object-contain
+                  object-center
+                  p-4
 
-                md:rounded-[28px]
-              "
-            />
+                  md:aspect-square
+                  md:p-6
+                "
+              />
+            </div>
           </div>
 
         </div>
