@@ -1,30 +1,64 @@
 'use client'
 
-const products = [
-  {
-    id: 1,
-    name: 'Throwback Hip Bag',
-    price: '$90.00',
-    quantity: 1,
-    imageSrc: 'https://tailwindcss.com/plus-assets/img/ecommerce-images/shopping-cart-page-04-product-01.jpg',
-  },
-  {
-    id: 2,
-    name: 'Medium Stuff Satchel',
-    price: '$32.00',
-    quantity: 1,
-    imageSrc: 'https://tailwindcss.com/plus-assets/img/ecommerce-images/shopping-cart-page-04-product-02.jpg',
-  },
-  {
-    id: 3,
-    name: 'Zip Tote Basket',
-    price: '$140.00',
-    quantity: 1,
-    imageSrc: 'https://tailwindcss.com/plus-assets/img/ecommerce-images/shopping-cart-page-04-product-03.jpg',
-  },
-]
+import { useCart } from '../lib/cart'
+
+function formatPrice(price) {
+  if (price === 'Negotiable' || price === 'negotiable') return 'Negotiable'
+  const num = typeof price === 'number' ? price : Number(price)
+  if (Number.isFinite(num)) return `₦${num.toLocaleString('en-NG')}`
+  if (price === null || price === undefined || price === '') return 'Negotiable'
+  return String(price)
+}
+
+function getNumericPrice(price) {
+  if (typeof price === 'number' && Number.isFinite(price)) return price
+  const num = Number(price)
+  return Number.isFinite(num) ? num : null
+}
 
 export default function Cart() {
+  const { items, removeItem, updateQty, clear } = useCart()
+
+  const numericSubtotal = items.reduce((sum, item) => {
+    const price = getNumericPrice(item.price)
+    return price !== null ? sum + price * (item.qty || 0) : sum
+  }, 0)
+
+  const hasNegotiableItems = items.some((item) => getNumericPrice(item.price) === null)
+  const totalCount = items.reduce((sum, item) => sum + (item.qty || 0), 0)
+
+  const handleCheckout = () => {
+    if (items.length === 0) return
+
+    const lines = items.map((item, index) => {
+      const qty = item.qty || 0
+      const unitPrice = formatPrice(item.price)
+      const numeric = getNumericPrice(item.price)
+      const lineTotal = numeric !== null ? `₦${(numeric * qty).toLocaleString('en-NG')}` : 'Negotiable'
+      return `${index + 1}. ${item.name}\n   Qty: ${qty}\n   Unit Price: ${unitPrice}\n   Line Total: ${lineTotal}`
+    })
+
+    const subtotalText = hasNegotiableItems
+      ? `₦${numericSubtotal.toLocaleString('en-NG')} + Negotiable item(s)`
+      : `₦${numericSubtotal.toLocaleString('en-NG')}`
+
+    const message = [
+      'Hello Grand-PE, I would like to place an order.',
+      '',
+      'Order details:',
+      ...lines,
+      '',
+      `Subtotal: ${subtotalText}`,
+      `Total items: ${totalCount}`,
+      '',
+      'Please confirm availability and delivery details. Thank you.',
+    ].join('\n')
+
+    const phone = '2348064013822'
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-white px-4 py-8 sm:px-6 sm:py-12">
 
@@ -32,62 +66,144 @@ export default function Cart() {
       <div className="w-full max-w-2xl bg-white rounded-3xl shadow-sm p-4 sm:p-6">
 
         {/* HEADER */}
-        <h2 className="text-xl sm:text-2xl font-bold text-[#265073] text-center">
-          Shopping Cart
-        </h2>
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#265073]">
+            Shopping Cart
+          </h2>
+          {items.length > 0 && (
+            <button
+              type="button"
+              onClick={clear}
+              className="text-sm text-gray-500 hover:text-red-600 transition"
+            >
+              Clear cart
+            </button>
+          )}
+        </div>
+        <p className="mt-1 text-sm text-gray-500">
+          {totalCount} {totalCount === 1 ? 'item' : 'items'}
+        </p>
 
         {/* PRODUCTS */}
-        <div className="mt-6 sm:mt-8 space-y-6">
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="flex flex-col sm:flex-row gap-4 border-b border-gray-200 pb-4"
+        {items.length === 0 ? (
+          <div className="mt-8 rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-10 text-center">
+            <p className="text-gray-700 font-medium">Your cart is empty</p>
+            <p className="mt-1 text-sm text-gray-500">Add products from the products page to see them here.</p>
+            <a
+              href="/all-products"
+              className="mt-5 inline-flex items-center justify-center rounded-md bg-[#265073] px-4 py-2 text-sm font-medium text-white hover:bg-[#1f3e59] transition"
             >
+              Browse products
+            </a>
+          </div>
+        ) : (
+          <div className="mt-6 sm:mt-8 space-y-6">
+            {items.map((product) => {
+              const lineTotal = (() => {
+                const numeric = getNumericPrice(product.price)
+                return numeric !== null ? numeric * (product.qty || 0) : null
+              })()
 
-              {/* IMAGE */}
-              <img
-                src={product.imageSrc}
-                alt={product.name}
-                className="w-full sm:w-20 h-40 sm:h-20 object-cover rounded-md border border-gray-200"
-              />
+              return (
+                <div
+                  key={product.productId}
+                  className="flex flex-col sm:flex-row gap-4 border-b border-gray-200 pb-4"
+                >
 
-              {/* INFO */}
-              <div className="flex flex-1 flex-col justify-between">
+                  {/* IMAGE */}
+                  <img
+                    src={product.image || '/images/grand_pe_solar.png'}
+                    alt={product.name}
+                    className="w-full sm:w-24 h-40 sm:h-24 object-cover rounded-md border border-gray-200 bg-gray-50"
+                  />
 
-                <div>
-                  <h3 className="text-gray-900 font-medium text-base sm:text-lg">
-                    {product.name}
-                  </h3>
-                  <p className="text-gray-500 text-sm mt-1">
-                    Qty {product.quantity}
-                  </p>
+                  {/* INFO */}
+                  <div className="flex flex-1 flex-col justify-between gap-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-gray-900 font-medium text-base sm:text-lg">
+                          {product.name}
+                        </h3>
+                        <p className="text-gray-500 text-sm mt-1">
+                          Price: {formatPrice(product.price)}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeItem(product.productId)}
+                        className="text-sm text-gray-500 hover:text-red-600 transition"
+                      >
+                        Remove
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-gray-500">Qty</span>
+                        <div className="inline-flex items-center rounded-md border border-gray-200 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => updateQty(product.productId, Math.max(1, (product.qty || 1) - 1))}
+                            className="px-3 py-1.5 text-gray-700 hover:bg-gray-50"
+                            aria-label={`Decrease quantity for ${product.name}`}
+                          >
+                            -
+                          </button>
+                          <span className="px-3 py-1.5 text-sm font-medium text-gray-900 min-w-[40px] text-center">
+                            {product.qty || 0}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateQty(product.productId, (product.qty || 0) + 1)}
+                            className="px-3 py-1.5 text-gray-700 hover:bg-gray-50"
+                            aria-label={`Increase quantity for ${product.name}`}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="text-left sm:text-right">
+                        <p className="text-xs text-gray-500">Line total</p>
+                        <p className="text-[#265073] font-semibold">
+                          {lineTotal !== null ? `₦${lineTotal.toLocaleString('en-NG')}` : 'Negotiable'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-
-                {/* PRICE */}
-                <p className="text-[#265073] font-semibold mt-2 sm:mt-0">
-                  {product.price}
-                </p>
-
-              </div>
-            </div>
-          ))}
-        </div>
+              )
+            })}
+          </div>
+        )}
 
         {/* FOOTER */}
         <div className="mt-6 border-t border-gray-200 pt-6">
 
           <div className="flex justify-between text-gray-900 font-medium text-sm sm:text-base">
             <span>Subtotal</span>
-            <span>$262.00</span>
+            <span>
+              {hasNegotiableItems
+                ? `₦${numericSubtotal.toLocaleString('en-NG')} + Negotiable item(s)`
+                : `₦${numericSubtotal.toLocaleString('en-NG')}`}
+            </span>
           </div>
 
           <p className="text-gray-500 text-xs sm:text-sm mt-1">
-            Shipping and taxes calculated at checkout.
+            {hasNegotiableItems
+              ? 'Some items are negotiable, so the final total will be confirmed during checkout.'
+              : 'Shipping and taxes calculated at checkout.'}
           </p>
 
           {/* CHECKOUT BUTTON */}
-          <button className="mt-6 w-full bg-[#265073] hover:bg-[#1f3e59] transition text-white py-2.5 sm:py-3 rounded-md font-medium text-sm sm:text-base">
-            Checkout
+          <button
+            type="button"
+            onClick={handleCheckout}
+            className="mt-6 w-full bg-[#265073] hover:bg-[#1f3e59] transition text-white py-2.5 sm:py-3 rounded-md font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={items.length === 0}
+          >
+            Checkout on WhatsApp
           </button>
 
         </div>

@@ -27,6 +27,14 @@ export default function AllProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all");
+  const [likedProducts, setLikedProducts] = useState(() => {
+    try {
+      const raw = localStorage.getItem('likedProducts');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
 
 
   useEffect(() => {
@@ -74,7 +82,34 @@ export default function AllProducts() {
     fetchProducts();
   }, []);
 
-  const { addItem } = useCart();
+  useEffect(() => {
+    try {
+      localStorage.setItem('likedProducts', JSON.stringify(likedProducts));
+    } catch {
+      // ignore storage errors
+    }
+  }, [likedProducts]);
+
+  const { items: cartItems, addItem } = useCart();
+  const cartCount = cartItems.reduce((sum, i) => sum + (i.qty || 0), 0);
+
+  const getProductId = (item) => String(item?._id || item?.id || item?.name || '');
+  const getCartQty = (productId) => {
+    const found = cartItems.find((i) => String(i.productId) === String(productId));
+    return found?.qty || 0;
+  };
+  const getLikeCount = (productId) => (likedProducts[productId] ? 1 : 0);
+  const toggleLike = (productId) => {
+    setLikedProducts((prev) => {
+      const next = { ...prev };
+      if (next[productId]) {
+        delete next[productId];
+      } else {
+        next[productId] = true;
+      }
+      return next;
+    });
+  };
 
   const getProductDate = (item) => {
     const value = item?.createdAt || item?.updatedAt || item?.date;
@@ -135,9 +170,14 @@ export default function AllProducts() {
             <button className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100">
               <Bell size={18} />
             </button>
-            <button className="hidden md:flex w-10 h-10 items-center justify-center rounded-full bg-gray-100">
+            <a href="/cart" className="relative hidden md:flex w-10 h-10 items-center justify-center rounded-full bg-gray-100">
               <ShoppingCart size={18} />
-            </button>
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#265073] text-white text-[10px] leading-5 text-center font-semibold">
+                  {cartCount}
+                </span>
+              )}
+            </a>
           </div>
         </div>
 
@@ -150,9 +190,14 @@ export default function AllProducts() {
               className="bg-transparent outline-none text-sm ml-2 w-full"
             />
           </div>
-          <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100">
-            <Mic size={18} />
-          </div>
+          <a href="/cart" className="relative w-10 h-10 flex items-center justify-center rounded-full bg-gray-100">
+            <ShoppingCart size={18} />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#265073] text-white text-[10px] leading-5 text-center font-semibold">
+                {cartCount}
+              </span>
+            )}
+          </a>
         </div>
       </header>
 
@@ -211,61 +256,84 @@ export default function AllProducts() {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
 
-              {visibleProducts.map((item) => (
-                <div
-                  key={item._id || item.id}
-                  className="bg-white rounded-2xl shadow-sm hover:shadow-md transition p-2 relative"
-                >
-
-                  {/* PRODUCT IMAGE */}
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-full h-32 object-cover rounded-xl"
-                  />
-
-                  {/* FAVOURITE BUTTON */}
-                  <button
-                    type="button"
-                    className="absolute top-3 right-3 bg-white rounded-full p-1 shadow"
+              {visibleProducts.map((item) => {
+                const productId = getProductId(item);
+                const liked = !!likedProducts[productId];
+                const likeCount = getLikeCount(productId);
+                const cartQty = getCartQty(productId);
+                return (
+                  <div
+                    key={productId}
+                    className="bg-white rounded-2xl shadow-sm hover:shadow-md transition p-2 relative"
                   >
-                    <Heart size={14} />
-                  </button>
 
-                  {/* PRODUCT NAME */}
-                  <div className="mt-3 text-sm">
-                    <p className="font-medium truncate">
-                      {item.name}
-                    </p>
-                  </div>
+                    {/* PRODUCT IMAGE */}
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-32 object-cover rounded-xl"
+                    />
 
-                  {/* PRICE AND CART */}
-                  <div className="flex justify-between items-center mt-3 text-sm">
-
-                    <span className="font-semibold">
-                      {formatNGN(item.price)}
-                    </span>
-
+                    {/* FAVOURITE BUTTON */}
                     <button
                       type="button"
-                      onClick={() =>
-                        addItem({
-                          productId: item._id || item.id,
-                          name: item.name,
-                          price: item.price,
-                          image: item.image,
-                          qty: 1,
-                        })
-                      }
-                      className="p-1 hover:bg-gray-100 rounded-full"
+                      onClick={() => toggleLike(productId)}
+                      className={`absolute top-3 right-3 rounded-full px-2 py-1 shadow flex items-center gap-1 text-xs transition ${
+                        liked ? "bg-red-50 text-red-500" : "bg-white text-gray-600 hover:text-red-500"
+                      }`}
+                      aria-label={liked ? "Unlike product" : "Like product"}
+                      aria-pressed={liked}
                     >
-                      <ShoppingCart size={16} />
+                      <Heart size={14} className={liked ? "fill-current" : ""} />
+                      <span className="min-w-[10px] text-center font-medium">{likeCount}</span>
                     </button>
 
-                  </div>
+                    {/* PRODUCT NAME */}
+                    <div className="mt-3 text-sm">
+                      <p className="font-medium truncate">
+                        {item.name}
+                      </p>
+                    </div>
 
-                </div>
-              ))}
+                    {/* PRICE AND CART */}
+                    <div className="flex justify-between items-center mt-3 text-sm">
+
+                      <span className="font-semibold">
+                        {formatNGN(item.price)}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          addItem({
+                            productId,
+                            name: item.name,
+                            price: item.price,
+                            image: item.image,
+                            qty: 1,
+                          })
+                        }
+                        className={`relative p-2 rounded-full transition ${
+                          cartQty > 0
+                            ? "bg-[#265073] text-white"
+                            : "hover:bg-gray-100 text-gray-700"
+                        }`}
+                        aria-label={`Add ${item.name} to cart`}
+                        title={cartQty > 0 ? `In cart: ${cartQty}` : "Add to cart"}
+                      >
+                        <ShoppingCart size={16} />
+                        {cartQty > 0 && (
+                          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white text-[10px] leading-[18px] text-center font-semibold border border-white">
+                            {cartQty}
+                          </span>
+                        )}
+                      </button>
+
+                    </div>
+
+                  </div>
+                );
+              })}
 
             </div>
           )}
@@ -274,10 +342,19 @@ export default function AllProducts() {
 
       {/* MOBILE BOTTOM NAV */}
       <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-white rounded-full shadow-lg py-3 flex justify-around md:hidden">
-        <Home />
-        <Heart />
-        <ShoppingCart />
-        <User />
+        <a href="/home" aria-label="Home" className="p-2"><Home /></a>
+        <a href="/all-products" aria-label="Products" className="relative p-2">
+          <Heart />
+        </a>
+        <a href="/cart" aria-label="Cart" className="relative p-2">
+          <ShoppingCart />
+          {cartCount > 0 && (
+            <span className="absolute -top-0.5 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-[#265073] text-white text-[10px] leading-[18px] text-center font-semibold">
+              {cartCount}
+            </span>
+          )}
+        </a>
+        <a href="/signin" aria-label="Account" className="p-2"><User /></a>
       </nav>
     </div>
   );
