@@ -1,8 +1,7 @@
 import { Bell, Mic, Search, Heart, ShoppingCart, Home, User } from "lucide-react";
-import { useCallback, useEffect, useState } from 'react';
-import useEmblaCarousel from 'embla-carousel-react';
+import { useEffect, useState } from 'react';
 import { useCart } from '../lib/cart';
-import  Navbar  from './Navbar'
+import Navbar from './Navbar';
 
 
 
@@ -10,94 +9,107 @@ function formatNGN(price) {
   return `₦${Number(price).toLocaleString("en-NG")}`;
 }
 
+const TABS = [
+  { label: "All items", value: "all" },
+  { label: "Latest Arrivals", value: "latest" },
+  { label: "Inverters", value: "Inverters" },
+  { label: "Batteries", value: "Batteries" },
+  { label: "All-in-one", value: "All-In-One" },
+  { label: "Solar Panels", value: "Solar Panels" },
+];
+
 export default function AllProducts() {
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("all");
 
 
- useEffect(() => {
-  const fetchProducts = async () => {
+  useEffect(() => {
+    const fetchProducts = async () => {
 
-    const categories = [
-      "Solar Small Equipment",
-      "Inverters",
-      "Batteries",
-      "All-In-One",
-      "Solar Panels"
-    ];
+      const categories = [
+        "Solar Small Equipment",
+        "Inverters",
+        "Batteries",
+        "All-In-One",
+        "Solar Panels"
+      ];
 
-    try {
-      const responses = await Promise.all(
-        categories.map(category =>
-          fetch(
-            `${process.env.REACT_APP_API_URL}/products?category=${encodeURIComponent(category)}`
+      try {
+        const responses = await Promise.all(
+          categories.map(category =>
+            fetch(
+              `${process.env.REACT_APP_API_URL}/products?category=${encodeURIComponent(category)}`
+            )
           )
-        )
-      );
+        );
 
-      // Convert all responses to JSON
-      const results = await Promise.all(
-        responses.map(res => {
-          if (!res.ok) {
-            throw new Error(`HTTP error: ${res.status}`);
-          }
-          return res.json();
-        })
-      );
+        // Convert all responses to JSON
+        const results = await Promise.all(
+          responses.map(res => {
+            if (!res.ok) {
+              throw new Error(`HTTP error: ${res.status}`);
+            }
+            return res.json();
+          })
+        );
 
-      // Combine products from all four categories
-      const allProducts = results.flat();
+        // Combine products from all four categories
+        const allProducts = results.flat();
 
-      setProducts(allProducts);
+        setProducts(allProducts);
 
-    } catch (error) {
-      console.error("Failed to fetch products:", error);
-    } finally {
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      } finally {
         setLoading(false);
-    }
-  };
+      }
+    };
 
     fetchProducts();
   }, []);
 
-  const { addItem } = useCart()
-  const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', loop: false, containScroll: 'trimSnaps' })
-  const [canPrev, setCanPrev] = useState(false)
-  const [canNext, setCanNext] = useState(false)
+  const { addItem } = useCart();
 
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return
-    setCanPrev(emblaApi.canScrollPrev())
-    setCanNext(emblaApi.canScrollNext())
-  }, [emblaApi])
+  const getProductDate = (item) => {
+    const value = item?.createdAt || item?.updatedAt || item?.date;
+    const time = value ? new Date(value).getTime() : 0;
+    return Number.isNaN(time) ? 0 : time;
+  };
 
-  useEffect(() => {
-    if (!emblaApi) return
-    onSelect()
-    emblaApi.on('select', onSelect)
-    emblaApi.on('reInit', onSelect)
-    return () => {
-      emblaApi.off('select', onSelect)
-      emblaApi.off('reInit', onSelect)
+  const visibleProducts = (() => {
+    if (activeTab === "all") return products;
+
+    if (activeTab === "latest") {
+      return [...products].sort((a, b) => getProductDate(b) - getProductDate(a));
     }
-  }, [emblaApi, onSelect])
+
+    return products.filter((item) => {
+      const category = String(item?.category || "").toLowerCase();
+      return category === activeTab.toLowerCase();
+    });
+  })();
+
+  const activeTabLabel = TABS.find((tab) => tab.value === activeTab)?.label || "All items";
+  const sectionTitle = activeTab === "all" ? "New Arrivals" : activeTabLabel;
 
   return (
     <div className="min-h-screen bg-gray-50">
-      
+
       {/* NAVBAR (Desktop + Mobile) */}
       <header className="bg-white shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          
+
           {/* Left */}
           <div className="flex items-center gap-3">
             <a href='/home'>
-            <img
-              //src="https://i.pravatar.cc/100"
-              src="images/grand_pe_solar.png"
-              className="w-10 h-10 rounded-full"
-            />
+              <img
+                //src="https://i.pravatar.cc/100"
+                src="images/grand_pe_solar.png"
+                className="w-10 h-10 rounded-full"
+                alt="Grand-PE"
+              />
             </a>
             <div className="hidden sm:block">
               <p className="text-sm font-semibold">Hi</p>
@@ -151,6 +163,7 @@ export default function AllProducts() {
           <img
             src="images/itel_logo_banner.png"
             className="w-full h-[180px] md:h-[300px] object-cover"
+            alt="Products banner"
           />
           <button className="absolute bottom-4 left-4 bg-black text-white text-sm px-4 py-2 rounded-full">
             Grab the Deal
@@ -159,32 +172,42 @@ export default function AllProducts() {
 
         {/* TABS */}
         <div className="flex gap-4 mt-6 overflow-x-auto text-sm">
-          <span className="px-4 py-2 bg-gray-200 rounded-full whitespace-nowrap">
-            All items
-          </span>
-          <span className="text-gray-400 whitespace-nowrap">Latest Arrivals</span>
-          <span className="text-gray-400 whitespace-nowrap">Inverters</span>
-          <span className="text-gray-400 whitespace-nowrap">Batteries</span>
-          <span className="text-gray-400 whitespace-nowrap">All-in-one</span>
-          <span className="text-gray-400 whitespace-nowrap">Solar Panels</span>
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.value;
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() => setActiveTab(tab.value)}
+                className={`whitespace-nowrap rounded-full px-4 py-2 transition ${
+                  isActive
+                    ? "bg-gray-900 text-white"
+                    : "text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+                }`}
+                aria-pressed={isActive}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* PRODUCTS */}
         <section className="mt-6">
           <h2 className="font-semibold text-lg mb-4">
-            New Arrivals
+            {sectionTitle}
           </h2>
 
           {loading ? (
             <p className="text-gray-500 text-sm">Loading products...</p>
-          ) : products.length === 0 ? (
+          ) : visibleProducts.length === 0 ? (
             <p className="text-gray-500 text-sm">
-              No products available.
+              No products available in this category.
             </p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
 
-              {products.map((item) => (
+              {visibleProducts.map((item) => (
                 <div
                   key={item._id || item.id}
                   className="bg-white rounded-2xl shadow-sm hover:shadow-md transition p-2 relative"
@@ -243,77 +266,6 @@ export default function AllProducts() {
             </div>
           )}
         </section>
-
-        {/* <section className="mt-6">
-          <h2 className="font-semibold text-lg mb-4">New Arrivals</h2>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {products.map((item) => (
-              <div key={item.id} className="h-full w-[161.73px] shrink-0 pr-[10px]">
-                <div className="relative h-full w-[151.73px]">
-                    <a href={item.href} className="absolute left-0 top-0 block h-[151.74px] w-[151.73px] overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="object-cover w-full h-full"
-                    />
-                  </a>
-
-                  <div className="absolute left-0 right-0 top-[151.74px] min-h-[46px] overflow-hidden pt-[7px]">
-                    <p className="text-[14px] leading-[20px] tracking-[0.102px] text-[#1b1b1b]">{item.name}</p>
-                  </div>
-
-                  <div className="absolute left-0 right-0 top-[198.74px] flex min-h-[43px] items-end pt-[16px]">
-                    <p className="pb-[7px] text-[14px] leading-[20px] tracking-[0.102px] text-[#1b1b1b]">{formatNGN(item.price)}</p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      addItem({
-                        productId: item.id,
-                        name: item.name,
-                        price: item.price,
-                        image: item.image,
-                        qty: 1,
-                      })
-                    }
-                    className="absolute left-0 right-0 top-[248.74px] flex items-center justify-center rounded-full border border-[#1b1b1b] py-[9.75px] text-center text-[14px] leading-[20px] tracking-[0.102px] text-[#1b1b1b]"
-                  >
-                    Add To Cart
-                  </button>
-                </div>
-              </div>
-            ))};
-
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="bg-white rounded-2xl shadow-sm hover:shadow-md transition p-2 relative"
-              >
-                <img
-                  src={
-                    i % 2 === 0
-                      ? "https://images.unsplash.com/photo-1618220179428-22790b461013"
-                      : "https://images.unsplash.com/photo-1505693314120-0d443867891c"
-                  }
-                  className="w-full h-32 object-cover rounded-xl"
-                />
-
-                <button className="absolute top-2 right-2 bg-white rounded-full p-1 shadow">
-                  <Heart size={14} />
-                </button>
-
-                <div className="flex justify-between items-center mt-3 text-sm">
-                  <span className="font-semibold">
-                    ${i % 2 === 0 ? "3000" : "2200"}
-                  </span>
-                  <ShoppingCart size={16} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section> */}
       </main>
 
       {/* MOBILE BOTTOM NAV */}
