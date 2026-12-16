@@ -38,6 +38,8 @@ export class OrdersService {
 
   async createOrder(userId: string, items: any[]) {
     let total = 0;
+    let hasNegotiableItem = false;
+    const pricedItems: { product: any; quantity: number; price: number | string }[] = [];
 
     for (const item of items) {
       const product = await this.productModel.findById(item.product);
@@ -49,17 +51,28 @@ export class OrdersService {
       }
 
       product.quantityAvailable -= item.quantity;
-      product.quantityOrdered += item.quantity;
+      product.quantityOrdered = (product.quantityOrdered || 0) + item.quantity;
 
-      total += product.price * item.quantity;
+      const itemPrice = product.price;
+      if (typeof itemPrice === 'number' && !Number.isNaN(itemPrice)) {
+        total += itemPrice * item.quantity;
+      } else {
+        hasNegotiableItem = true;
+      }
+
+      pricedItems.push({
+        product: item.product,
+        quantity: item.quantity,
+        price: itemPrice,
+      });
 
       await product.save();
     }
 
     return this.orderModel.create({
       user: new Types.ObjectId(userId),
-      items,
-      totalAmount: total,
+      items: pricedItems,
+      totalAmount: hasNegotiableItem ? 'Negotiable' : total,
     });
   }
 }

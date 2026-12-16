@@ -76,7 +76,10 @@ const featuredItems = [
 ]
 
 function formatNGN(price) {
-  return `NGN ${price.toLocaleString('en-NG')}`
+  if (price === 'Negotiable' || price === 'negotiable') return 'Negotiable'
+  const num = typeof price === 'number' ? price : Number(price)
+  if (Number.isFinite(num)) return `NGN ${num.toLocaleString('en-NG')}`
+  return 'Negotiable'
 }
 
 export default function FeaturedProducts() {

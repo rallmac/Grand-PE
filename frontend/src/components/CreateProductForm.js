@@ -36,6 +36,7 @@ export default function CreateProductForm() {
   const [error, setError] = useState('');
 
   const [preview, setPreview] = useState(null);
+  const [priceMode, setPriceMode] = useState('amount');
 
   const [formData, setFormData] = useState({
     id: '',
@@ -99,7 +100,7 @@ export default function CreateProductForm() {
       !formData.description ||
       !formData.category ||
       !formData.image ||
-      !formData.price
+      (priceMode === 'amount' && formData.price === '')
     ) {
       return setError(
         'Please fill in all required fields'
@@ -148,7 +149,7 @@ export default function CreateProductForm() {
           : formData.category
       );
       payload.append("image", formData.image);
-      payload.append("price", Number(formData.price));
+      payload.append("price", priceMode === 'negotiable' ? 'Negotiable' : Number(formData.price));
       payload.append(
         "quantityAvailable",
         Number(formData.quantityAvailable || 0)
@@ -191,6 +192,7 @@ export default function CreateProductForm() {
       });
 
       setCustomCategory('');
+      setPriceMode('amount');
       await fetchCategories();
 
     } catch (err) {
@@ -544,22 +546,61 @@ export default function CreateProductForm() {
                       Price
                     </label>
 
-                    <input
-                      type="number"
-                      name="price"
-                      value={formData.price}
-                      onChange={handleChange}
-                      placeholder="3000"
+                    <select
+                      name="priceMode"
+                      value={priceMode}
+                      onChange={(e) => {
+                        const mode = e.target.value;
+                        setPriceMode(mode);
+                        if (mode === 'negotiable') {
+                          setFormData((prev) => ({ ...prev, price: '' }));
+                        }
+                      }}
                       className="
                         mt-2 w-full rounded-2xl
                         bg-white/5
                         border border-white/10
                         px-4 py-3
-                        text-white placeholder-gray-500
+                        text-white
                         outline-none
                         focus:ring-2 focus:ring-[#265073]
                       "
-                    />
+                    >
+                      <option value="amount" className="bg-gray-900">Fixed amount (₦)</option>
+                      <option value="negotiable" className="bg-gray-900">Negotiable</option>
+                    </select>
+
+                    {priceMode === 'amount' ? (
+                      <input
+                        type="number"
+                        name="price"
+                        value={formData.price}
+                        onChange={handleChange}
+                        placeholder="3000"
+                        min="0"
+                        className="
+                          mt-3 w-full rounded-2xl
+                          bg-white/5
+                          border border-white/10
+                          px-4 py-3
+                          text-white placeholder-gray-500
+                          outline-none
+                          focus:ring-2 focus:ring-[#265073]
+                        "
+                      />
+                    ) : (
+                      <div
+                        className="
+                          mt-3 w-full rounded-2xl
+                          bg-emerald-500/10
+                          border border-emerald-400/20
+                          px-4 py-3
+                          text-emerald-200 text-sm font-medium
+                        "
+                      >
+                        This product will be displayed as Negotiable
+                      </div>
+                    )}
                   </div>
 
                   {/* QUANTITY */}

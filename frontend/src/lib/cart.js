@@ -21,9 +21,13 @@ function useCartState() {
   const removeItem = (id) => setItems((prev) => prev.filter((i) => i.productId !== id))
   const updateQty = (id, qty) => setItems((prev) => prev.map((i) => i.productId === id ? { ...i, qty } : i))
   const clear = () => setItems([])
-  const total = useMemo(() => () => items.reduce((sum, i) => sum + i.price * i.qty, 0), [items])
+  const total = useMemo(() => () => items.reduce((sum, i) => {
+    const price = typeof i.price === 'number' ? i.price : Number(i.price)
+    return Number.isFinite(price) ? sum + (price * i.qty) : sum
+  }, 0), [items])
+  const hasNegotiableItems = useMemo(() => () => items.some((i) => i.price === 'Negotiable' || i.price === 'negotiable' || !Number.isFinite(typeof i.price === 'number' ? i.price : Number(i.price))), [items])
 
-  return { items, addItem, removeItem, updateQty, clear, total }
+  return { items, addItem, removeItem, updateQty, clear, total, hasNegotiableItems }
 }
 
 const CartContext = createContext(null)

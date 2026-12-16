@@ -12,7 +12,7 @@ export default function FeaturedProduct({ product }) {
         </div>
         <div>
           <h2>{product.name}</h2>
-          <h3>NGN {product.price.toLocaleString()}</h3>
+          <h3>{product.price === 'Negotiable' || product.price === 'negotiable' ? 'Negotiable' : `NGN ${Number(product.price).toLocaleString()}`}</h3>
           <div>
             <strong>Description:</strong>
             {product.specs.map((item) => (

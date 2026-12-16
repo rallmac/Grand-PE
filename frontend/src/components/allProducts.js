@@ -6,7 +6,11 @@ import Navbar from './Navbar';
 
 
 function formatNGN(price) {
-  return `₦${Number(price).toLocaleString("en-NG")}`;
+  if (price === "Negotiable" || price === "negotiable") return "Negotiable";
+  const num = typeof price === "number" ? price : Number(price);
+  if (Number.isFinite(num)) return `₦${num.toLocaleString("en-NG")}`;
+  if (price === null || price === undefined || price === "") return "Negotiable";
+  return String(price);
 }
 
 const TABS = [

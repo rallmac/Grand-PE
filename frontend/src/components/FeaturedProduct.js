@@ -20,7 +20,9 @@ export default function FeaturedProduct({ product }) {
             </h2>
             
             <div className="text-2xl font-bold">
-              NGN {product.price.toLocaleString()}
+              {product.price === 'Negotiable' || product.price === 'negotiable'
+                ? 'Negotiable'
+                : `NGN ${Number(product.price).toLocaleString()}`}
             </div>
 
             <div className="space-y-3">
