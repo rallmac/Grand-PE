@@ -17,27 +17,21 @@ import { RequestForQuote } from '../components/requestForQuote';
 
 export default function SolarPage() {
 	const featuredProduct = {
-		id: 'featured-1',
-		name: 'LG TV StanbyME 27 Inch Lifestyle Display Touch Screen (27ART10AK)',
-		price: 1250000,
-		image: '/images/itel5.png',
-		description: 'Stanby ME 27"',
+		id: 'featured-it-12kw-hybrid-inverter',
+		name: 'ITEL 12KW Hybrid Inverter',
+		price: 'Negotiable',
+		image: '/images/itel/ITEL 12KW Hybrid Inverter.png',
+		category: 'Inverters',
+		brand: 'Grand-PE Solar',
+		description: 'A powerful hybrid inverter built for homes and businesses that need dependable energy. It intelligently manages solar, battery, and grid power to keep your essential appliances running with less stress and lower energy costs.',
 		specs: [
-			'Stanby ME 27"',
-			'FHD',
-			'60Hz Native',
-			'α7 Gen4 Processor',
-			'HDR10 / HLG',
-			'621 x 361 x 29.9',
+			'12KW hybrid inverter capacity',
+			'Supports solar, battery, and grid input',
+			'Designed for homes and small businesses',
+			'Stable power output for heavy appliances',
+			'Smart energy management for efficiency',
+			'Ideal for Grand-PE solar installations',
 		],
-		warranty: 'LG Warranty',
-		pdfLinks: [
-			{
-				label: 'Insurance Terms & Conditions',
-				url: 'https://salva.ams3.cdn.digitaloceanspaces.com/production/tenants/foua...',
-			},
-		],
-		slug: 'smart-tv-55-uhd',
 	}
 
 	return (
@@ -50,13 +44,13 @@ export default function SolarPage() {
 					<CategoryHighlights />
 					<FeaturedProduct product={featuredProduct} />
 					<section className="mx-auto max-w-[1600px] px-4 sm:px-6">
-						<div className="relative overflow-hidden rounded-xl bg-neutral-900">
+						<a href="/all-products" className="relative block overflow-hidden rounded-2xl bg-neutral-900">
 							<img
-								src="/images/itel36.png"
-								alt="Holiday video preview"
+								src="/images/itel/grand_pe_solar_panels_banner.png"
+								alt="Grand-PE Solar panels and power solutions"
 								className="w-full h-auto object-cover"
 							/>
-						</div>
+						</a>
 					</section>
 					<BrandsSection />
 					<PromotionalCards />
@@ -66,13 +60,13 @@ export default function SolarPage() {
 					<RequestForQuote />
 					<LGACPromo />
 					<section className="mx-auto max-w-[1440px] px-4 sm:px-6">
-						<div className="relative overflow-hidden rounded-lg transition-transform duration-300 hover:scale-[1.02] cursor-pointer">
+						<a href="/all-products" className="relative block overflow-hidden rounded-2xl bg-[#f6f8fb] transition-transform duration-300 hover:scale-[1.01]">
 							<img
-								src="/images/itel34.png"
-								alt="LG TV Decor"
+								src="/images/itel/itel_power_tank_solar_power.png"
+								alt="Grand-PE Solar power tank and backup solutions"
 								className="w-full h-auto object-cover"
 							/>
-						</div>
+						</a>
 					</section>
 					<OptimalUseOfAppliances />
 					<PromoSection />

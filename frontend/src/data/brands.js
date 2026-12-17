@@ -1,10 +1,8 @@
 export const brands = [
-  { name: "LG", image: "/assets/images/lg-logo.png", href: "/categories?brand=LG" },
-  { name: "Hisense", image: "/assets/images/hisense-logo.png", href: "/categories?brand=Hisense" },
-  { name: "Maxi", image: "/assets/images/maxi-logo.png", href: "/categories?brand=Maxi" },
-  { name: "Huawei", image: "/assets/images/huawei-logo.png", href: "/categories?brand=Huawei" },
-  { name: "Growatt", image: "/assets/images/growatt-logo.png", href: "/categories?brand=Growatt" },
-  { name: "Jinko", image: "/assets/images/jinko-logo.png", href: "/categories?brand=Jinko" },
-  { name: "Deye", image: "/assets/images/deye-logo.png", href: "/categories?brand=Deye" },
-  { name: "Actiu", image: "/assets/images/actiu-logo.png", href: "/categories?brand=Actiu" },
+  { name: "Itel", image: "/images/itel/ITEL Power Tank.png", href: "/all-products?category=All-In-One" },
+  { name: "Huawei", image: "/assets/images/huawei-logo.png", href: "/all-products?category=Inverters" },
+  { name: "Growatt", image: "/assets/images/growatt-logo.png", href: "/all-products?category=Inverters" },
+  { name: "Deye", image: "/assets/images/deye-logo.png", href: "/all-products?category=Inverters" },
+  { name: "Jinko", image: "/assets/images/jinko-logo.png", href: "/all-products?category=Solar Panels" },
+  { name: "Grand-PE Solar", image: "/images/grand_pe_solar.png", href: "/all-products" },
 ]

@@ -1,19 +1,19 @@
 import { Mail, Phone } from 'lucide-react'
 
 const categories = [
-  { label: 'Promotions', href: '/categories?type=promotions' },
-  { label: 'Refrigerator', href: '/categories?type=refrigerator' },
-  { label: 'Freezer', href: '/categories?type=freezer' },
-  { label: 'Washing Machines', href: '/categories?type=washing-machines' },
-  { label: 'TVs', href: '/categories?type=tvs' },
+  { label: 'Inverters', href: '/all-products' },
+  { label: 'Solar Batteries', href: '/all-products' },
+  { label: 'Solar Panels', href: '/all-products' },
+  { label: 'All-in-One Systems', href: '/all-products' },
+  { label: 'Portable Solar Power', href: '/all-products' },
 ]
 
 const brands = [
-  { label: 'Provincia', href: '/categories?brand=Provincia' },
-  { label: 'Mora', href: '/categories?brand=Mora' },
-  { label: 'Huawei', href: '/categories?brand=Huawei' },
-  { label: 'Hisense', href: '/categories?brand=Hisense' },
-  { label: 'Pylontech', href: '/categories?brand=Pylontech' },
+  { label: 'Itel Solar', href: '/all-products' },
+  { label: 'Huawei', href: '/all-products' },
+  { label: 'Growatt', href: '/all-products' },
+  { label: 'Deye', href: '/all-products' },
+  { label: 'Jinko', href: '/all-products' },
 ]
 
 export default function Footer() {
@@ -35,13 +35,13 @@ export default function Footer() {
           </div>
 
           <p className="text-sm leading-6 text-gray-400">
-            Switch to clean, reliable solar energy today. We supply high-quality solar systems, professional installation, and dependable performance you can trust.
+            Switch to clean, reliable solar energy today. We supply quality solar panels, inverters, batteries, and solar gadgets, with professional installation and dependable after-sales support you can trust.
           </p>
         </div>
 
         {/* CATEGORIES */}
         <div className="space-y-3">
-          <h4 className="text-base font-semibold text-white">Categories</h4>
+          <h4 className="text-base font-semibold text-white">Solar Categories</h4>
           <ul className="space-y-2 text-sm">
             {categories.map((item) => (
               <li key={item.label}>
@@ -58,7 +58,7 @@ export default function Footer() {
 
         {/* BRANDS */}
         <div className="space-y-3">
-          <h4 className="text-base font-semibold text-white">Top Brands</h4>
+          <h4 className="text-base font-semibold text-white">Solar Brands</h4>
           <ul className="space-y-2 text-sm">
             {brands.map((item) => (
               <li key={item.label}>
@@ -105,7 +105,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-4 flex flex-col gap-3 text-xs text-gray-400 md:flex-row md:items-center md:justify-between">
 
-          <div>© {year} grand-pe. All rights reserved</div>
+          <div>© {year} Grand-PE Solar. All rights reserved</div>
 
           <div className="flex items-center gap-6">
             <a
