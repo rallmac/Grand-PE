@@ -133,7 +133,7 @@ function TranslatePage() {
 
   const handleBookingSubmit = (e) => {
     e.preventDefault();
-    
+
     // Basic validation
     if (!bookingFormData.name || !bookingFormData.email || !bookingFormData.service_type || !bookingFormData.event_date) {
       setFormStatus('Please fill in all required fields.');
@@ -146,13 +146,34 @@ function TranslatePage() {
       return;
     }
 
-    // Simulate form submission
-    setFormStatus('Thank you! Your service booking request has been submitted. We\'ll contact you within 24 hours to confirm details.');
+    const message = [
+      'Hello Grand-PE, I would like to book a translation/interpretation service.',
+      '',
+      `Name: ${bookingFormData.name}`,
+      `Email: ${bookingFormData.email}`,
+      `Phone: ${bookingFormData.phone || 'N/A'}`,
+      `Organization: ${bookingFormData.organization || 'N/A'}`,
+      `Service Type: ${bookingFormData.service_type}`,
+      `Language Pair: ${bookingFormData.language_pair || 'N/A'}`,
+      `Event Date: ${bookingFormData.event_date}`,
+      `Event Time: ${bookingFormData.event_time || 'N/A'}`,
+      `Duration: ${bookingFormData.duration || 'N/A'}`,
+      `Participants: ${bookingFormData.participants || 'N/A'}`,
+      `Location: ${bookingFormData.location || 'N/A'}`,
+      '',
+      'Additional Information:',
+      bookingFormData.message || 'N/A',
+    ].join('\n');
+
+    const url = `https://wa.me/2348064013822?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+
+    setFormStatus('Thank you! Your booking request is ready to send on WhatsApp.');
     setBookingFormData({
-      name: '', email: '', phone: '', organization: '', service_type: '', language_pair: '', 
+      name: '', email: '', phone: '', organization: '', service_type: '', language_pair: '',
       event_date: '', event_time: '', duration: '', location: '', message: '', participants: ''
     });
-    
+
     setTimeout(() => setFormStatus(''), 5000);
   };
 

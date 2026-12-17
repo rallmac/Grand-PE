@@ -8,9 +8,12 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
+  // Authenticated checkout: saves order to DB for the logged-in user
+  @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() createOrderDto: CreateOrderDto) {
-    return this.ordersService.create(createOrderDto);
+  create(@Req() req: any, @Body() createOrderDto: CreateOrderDto) {
+    const userId = req.user?.userId || req.user?._id || req.user?.sub;
+    return this.ordersService.createOrder(String(userId), createOrderDto.items);
   }
 
   @Get()
@@ -20,7 +23,7 @@ export class OrdersController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.ordersService.findOne(+id);
+    return this.ordersService.findOne(id);
   }
 
   @Patch(':id')
@@ -31,11 +34,5 @@ export class OrdersController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.ordersService.remove(+id);
-  }
-
-  @UseGuards(JwtAuthGuard)
-  @Post()
-  createOrder(@Req() req, @Body() body) {
-    return this.ordersService.createOrder(req.user._id, body.items);
   }
 }

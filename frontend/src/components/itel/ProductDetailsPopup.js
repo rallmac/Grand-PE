@@ -1,6 +1,8 @@
 import { ShoppingCart, X } from "lucide-react";
 import { useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../../lib/cart";
+import { isLoggedIn } from "../../lib/auth";
 
 function formatNGN() {
   return "Negotiable";
@@ -11,7 +13,9 @@ function getProductId(item) {
 }
 
 export default function ProductDetailsPopup({ product, onClose }) {
-  const { items: cartItems, addItem } = useCart();
+  const { items: cartItems, addItem, setPendingAddItem } = useCart();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     if (!product) return;
@@ -29,13 +33,19 @@ export default function ProductDetailsPopup({ product, onClose }) {
   const cartQty = cartItem?.qty || 0;
 
   const handleAddToCart = () => {
-    addItem({
+    const cartItem = {
       productId,
       name: product.name,
       price: "Negotiable",
       image: product.image,
       qty: 1,
-    });
+    };
+    if (!isLoggedIn()) {
+      setPendingAddItem(cartItem);
+      navigate(`/signin?redirect=${encodeURIComponent(location.pathname + location.search)}`);
+      return;
+    }
+    addItem(cartItem);
   };
 
   return (

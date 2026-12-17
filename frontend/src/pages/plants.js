@@ -99,8 +99,40 @@ function PlantsPage() {
 
   const handleInquirySubmit = (e) => {
     e.preventDefault();
-    // Simulate form submission
-    setFormStatus('Thank you for your inquiry! We will contact you within 24 hours to discuss your export needs.');
+
+    if (!inquiryFormData.name || !inquiryFormData.email) {
+      setFormStatus('Please fill in all required fields.');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(inquiryFormData.email)) {
+      setFormStatus('Please enter a valid email address.');
+      return;
+    }
+
+    const message = [
+      'Hello Grand-PE, I would like to request an export quote.',
+      '',
+      `Name: ${inquiryFormData.name}`,
+      `Email: ${inquiryFormData.email}`,
+      `Phone: ${inquiryFormData.phone || 'N/A'}`,
+      `Company: ${inquiryFormData.company || 'N/A'}`,
+      `Product Type: ${inquiryFormData.product_type || 'N/A'}`,
+      `Product Category: ${inquiryFormData.product_category || 'N/A'}`,
+      `Quantity: ${inquiryFormData.quantity || 'N/A'}`,
+      `Destination Country: ${inquiryFormData.destination_country || 'N/A'}`,
+      `Shipping Method: ${inquiryFormData.shipping_method || 'N/A'}`,
+      `Timeline: ${inquiryFormData.timeline || 'N/A'}`,
+      '',
+      'Requirements / Message:',
+      inquiryFormData.message || 'N/A',
+    ].join('\n');
+
+    const url = `https://wa.me/2348064013822?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+
+    setFormStatus('Thank you! Your quote request is ready to send on WhatsApp.');
     setTimeout(() => setFormStatus(''), 5000);
     // Reset form
     setInquiryFormData({

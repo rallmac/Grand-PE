@@ -3,7 +3,9 @@
 import { ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useCart } from '../lib/cart'
+import { isLoggedIn } from '../lib/auth'
 import ProductDetailsModal from './ProductDetailsModal'
 
 const fallbackSolarItems = [
@@ -125,7 +127,9 @@ export default function ExploreSolarPowerSolutions() {
     fetchProducts()
   }, [])
 
-  const { items, addItem } = useCart()
+  const { items, addItem, setPendingAddItem } = useCart()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', loop: false, containScroll: 'trimSnaps' })
   const [canPrev, setCanPrev] = useState(false)
   const [canNext, setCanNext] = useState(false)
@@ -150,14 +154,20 @@ export default function ExploreSolarPowerSolutions() {
   const getQty = (id) => items.find((i) => String(i.productId) === String(id))?.qty || 0
   const handleAddToCart = (item) => {
     const productId = item.id || item._id || item.name
-    addItem({
+    const cartItem = {
       productId,
       name: item.name || 'Solar Product',
       price: item.price ?? 'Negotiable',
       image: item.image,
       qty: 1,
       category: item.category || 'Solar Product',
-    })
+    }
+    if (!isLoggedIn()) {
+      setPendingAddItem(cartItem)
+      navigate(`/signin?redirect=${encodeURIComponent(location.pathname + location.search)}`)
+      return
+    }
+    addItem(cartItem)
   }
 
   const apiItems = products.map((p, idx) => ({

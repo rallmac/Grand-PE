@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+
+const WHATSAPP_PHONE = "2348064013822";
 
 export function RequestForQuote() {
-
   const [quoteFormData, setQuoteFormData] = useState({
     name: '',
     email: '',
@@ -28,7 +28,6 @@ export function RequestForQuote() {
   // Handle input change
   const handleQuoteInputChange = (e) => {
     const { name, value } = e.target;
-
     setQuoteFormData((prev) => ({
       ...prev,
       [name]: value
@@ -56,32 +55,42 @@ export function RequestForQuote() {
       return;
     }
 
-    try {
-      setLoading(true);
-      setFormStatus('');
+    setLoading(true);
+    setFormStatus('');
 
-      // 🔗 Replace with your backend endpoint
-      await axios.post("http://localhost:3000/quote", quoteFormData);
+    const message = [
+      'Hello Grand-PE, I would like to request a quote.',
+      '',
+      `Name: ${quoteFormData.name}`,
+      `Email: ${quoteFormData.email}`,
+      `Phone: ${quoteFormData.phone || 'N/A'}`,
+      `Company: ${quoteFormData.company || 'N/A'}`,
+      `Service Type: ${quoteFormData.service_type}`,
+      `Budget: ${quoteFormData.budget || 'N/A'}`,
+      `Timeline: ${quoteFormData.timeline || 'N/A'}`,
+      '',
+      'Project Description:',
+      quoteFormData.message || 'N/A',
+    ].join('\n');
 
-      setFormStatus("Thank you! Your project inquiry has been submitted. We'll contact you within 24 hours.");
+    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
 
-      // Reset form
-      setQuoteFormData({
-        name: '',
-        email: '',
-        phone: '',
-        company: '',
-        service_type: '',
-        message: '',
-        budget: '',
-        timeline: ''
-      });
+    setFormStatus("Thank you! Your quote request is ready to send on WhatsApp.");
 
-    } catch (error) {
-      setFormStatus("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    // Reset form
+    setQuoteFormData({
+      name: '',
+      email: '',
+      phone: '',
+      company: '',
+      service_type: '',
+      message: '',
+      budget: '',
+      timeline: ''
+    });
+
+    setLoading(false);
 
     // Auto-clear message safely
     const id = setTimeout(() => setFormStatus(''), 5000);
@@ -90,12 +99,10 @@ export function RequestForQuote() {
 
   return (
     <section id="get-quote" className="form-section section-padding bg-light">
-
       <div className="container reveal-on-scroll">
         <h3>Request A Quote Today!</h3>
 
         <form onSubmit={handleQuoteSubmit} className="quote-form">
-
           <div className="form-row">
             <div className="form-group">
               <label>Full Name:</label>
@@ -213,7 +220,6 @@ export function RequestForQuote() {
               {formStatus}
             </div>
           )}
-
         </form>
       </div>
     </section>

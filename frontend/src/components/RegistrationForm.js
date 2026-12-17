@@ -1,8 +1,11 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { useState } from 'react';
 
 export default function RegistrationForm() {
+  const location = useLocation();
+  const rawRedirect = new URLSearchParams(location.search).get('redirect') || '/home';
+  const redirectTo = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/home';
   const [formData, setFormData] = useState({
     email: '',
     firstName: '',
@@ -210,7 +213,7 @@ export default function RegistrationForm() {
 
             <p className="mt-10 text-center text-sm text-gray-700">
               Already have an account?{' '}
-              <Link to="/signin" className="font-semibold text-[#265073] hover:underline">
+              <Link to={`/signin?redirect=${encodeURIComponent(redirectTo)}`} className="font-semibold text-[#265073] hover:underline">
                 Sign in
               </Link>
             </p>

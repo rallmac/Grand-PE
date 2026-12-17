@@ -3,7 +3,9 @@
 import { ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useCart } from '../lib/cart'
+import { isLoggedIn } from '../lib/auth'
 import ProductDetailsModal from './ProductDetailsModal'
 
 const featuredItems = [
@@ -81,7 +83,9 @@ function formatNGN(price) {
 }
 
 export default function FeaturedProducts() {
-  const { items, addItem } = useCart()
+  const { items, addItem, setPendingAddItem } = useCart()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [selected, setSelected] = useState(null)
   const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', loop: false, containScroll: 'trimSnaps' })
   const [canPrev, setCanPrev] = useState(false)
@@ -106,14 +110,20 @@ export default function FeaturedProducts() {
 
   const getQty = (id) => items.find((i) => String(i.productId) === String(id))?.qty || 0
   const handleAddToCart = (item) => {
-    addItem({
+    const cartItem = {
       productId: item.id,
       name: item.name,
       price: item.price ?? 'Negotiable',
       image: item.image,
       qty: 1,
       category: item.category || 'Solar Product',
-    })
+    }
+    if (!isLoggedIn()) {
+      setPendingAddItem(cartItem)
+      navigate(`/signin?redirect=${encodeURIComponent(location.pathname + location.search)}`)
+      return
+    }
+    addItem(cartItem)
   }
 
   return (

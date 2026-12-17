@@ -139,7 +139,7 @@ function TechPage() {
 
   const handleQuoteSubmit = (e) => {
     e.preventDefault();
-    
+
     // Basic validation
     if (!quoteFormData.name || !quoteFormData.email || !quoteFormData.service_type) {
       setFormStatus('Please fill in all required fields.');
@@ -152,12 +152,29 @@ function TechPage() {
       return;
     }
 
-    // Simulate form submission
-    setFormStatus('Thank you! Your project inquiry has been submitted. We\'ll contact you within 24 hours.');
+    const message = [
+      'Hello Grand-PE, I would like to request a tech project quote.',
+      '',
+      `Name: ${quoteFormData.name}`,
+      `Email: ${quoteFormData.email}`,
+      `Phone: ${quoteFormData.phone || 'N/A'}`,
+      `Company: ${quoteFormData.company || 'N/A'}`,
+      `Service Type: ${quoteFormData.service_type}`,
+      `Budget: ${quoteFormData.budget || 'N/A'}`,
+      `Timeline: ${quoteFormData.timeline || 'N/A'}`,
+      '',
+      'Project Description:',
+      quoteFormData.message || 'N/A',
+    ].join('\n');
+
+    const url = `https://wa.me/2348064013822?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+
+    setFormStatus('Thank you! Your quote request is ready to send on WhatsApp.');
     setQuoteFormData({
       name: '', email: '', phone: '', company: '', service_type: '', message: '', budget: '', timeline: ''
     });
-    
+
     setTimeout(() => setFormStatus(''), 5000);
   };
 

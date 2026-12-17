@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useCart } from '../lib/cart'
+import { isLoggedIn } from '../lib/auth'
 import ProductDetailsModal from './ProductDetailsModal'
 
 function formatPrice(price) {
@@ -10,7 +12,9 @@ function formatPrice(price) {
 }
 
 export default function FeaturedProduct({ product }) {
-  const { items, addItem } = useCart()
+  const { items, addItem, setPendingAddItem } = useCart()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [open, setOpen] = useState(false)
 
   if (!product) return null
@@ -19,14 +23,20 @@ export default function FeaturedProduct({ product }) {
   const cartQty = items.find((i) => String(i.productId) === productId)?.qty || 0
 
   const handleAddToCart = (p) => {
-    addItem({
+    const cartItem = {
       productId,
       name: p.name,
       price: p.price ?? 'Negotiable',
       image: p.image,
       qty: 1,
       category: p.category || 'Solar Product',
-    })
+    }
+    if (!isLoggedIn()) {
+      setPendingAddItem(cartItem)
+      navigate(`/signin?redirect=${encodeURIComponent(location.pathname + location.search)}`)
+      return
+    }
+    addItem(cartItem)
   }
 
   return (

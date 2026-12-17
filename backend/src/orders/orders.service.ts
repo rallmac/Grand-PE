@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { Product, ProductDocument } from '../products/schema/product.schema';
 import { Order, OrderDocument } from './schema/order.schema';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
 
 @Injectable()
 export class OrdersService {
@@ -20,12 +20,12 @@ export class OrdersService {
     return 'This action adds a new order';
   }
 
-  findAll() {
-    return `This action returns all orders`;
+  async findAll() {
+    return this.orderModel.find().populate('user').sort({ createdAt: -1 }).lean();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} order`;
+  async findOne(id: string) {
+    return this.orderModel.findById(id).populate('user').lean();
   }
 
   update(id: number, updateOrderDto: UpdateOrderDto) {
@@ -36,18 +36,39 @@ export class OrdersService {
     return `This action removes a #${id} order`;
   }
 
-  async createOrder(userId: string, items: any[]) {
+  async createOrder(userId: string, items: CreateOrderDto['items']) {
+    if (!items || !items.length) {
+      throw new BadRequestException('Order items are required');
+    }
+
     let total = 0;
     let hasNegotiableItem = false;
-    const pricedItems: { product: any; quantity: number; price: number | string }[] = [];
+    const pricedItems: {
+      product?: Types.ObjectId;
+      name?: string;
+      image?: string;
+      quantity: number;
+      price: number | string;
+    }[] = [];
 
     for (const item of items) {
       const product = await this.productModel.findById(item.product);
 
-      if(!product) throw new NotFoundException('Product not found');
+      // Some cart items (static/legacy) may not exist in DB; still record the order.
+      if (!product) {
+        pricedItems.push({
+          product: Types.ObjectId.isValid(item.product) ? new Types.ObjectId(item.product) : undefined,
+          quantity: item.quantity,
+          price: 'Negotiable',
+          name: (item as any).name,
+          image: (item as any).image,
+        });
+        hasNegotiableItem = true;
+        continue;
+      }
 
       if (product.quantityAvailable < item.quantity) {
-        throw new BadRequestException('Insuficient stock');
+        throw new BadRequestException(`Insufficient stock for ${product.name}`);
       }
 
       product.quantityAvailable -= item.quantity;
@@ -61,7 +82,9 @@ export class OrdersService {
       }
 
       pricedItems.push({
-        product: item.product,
+        product: product._id as Types.ObjectId,
+        name: product.name,
+        image: (product as any).image,
         quantity: item.quantity,
         price: itemPrice,
       });
@@ -73,6 +96,7 @@ export class OrdersService {
       user: new Types.ObjectId(userId),
       items: pricedItems,
       totalAmount: hasNegotiableItem ? 'Negotiable' : total,
+      status: 'pending',
     });
   }
 }

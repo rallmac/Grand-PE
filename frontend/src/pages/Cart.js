@@ -1,6 +1,9 @@
 'use client'
 
+import { useState } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useCart } from '../lib/cart'
+import { getToken } from '../lib/auth'
 
 function formatPrice(price) {
   if (price === 'Negotiable' || price === 'negotiable') return 'Negotiable'
@@ -18,6 +21,10 @@ function getNumericPrice(price) {
 
 export default function Cart() {
   const { items, removeItem, updateQty, clear } = useCart()
+  const [checkingOut, setCheckingOut] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const numericSubtotal = items.reduce((sum, item) => {
     const price = getNumericPrice(item.price)
@@ -27,9 +34,7 @@ export default function Cart() {
   const hasNegotiableItems = items.some((item) => getNumericPrice(item.price) === null)
   const totalCount = items.reduce((sum, item) => sum + (item.qty || 0), 0)
 
-  const handleCheckout = () => {
-    if (items.length === 0) return
-
+  const buildWhatsAppUrl = () => {
     const lines = items.map((item, index) => {
       const qty = item.qty || 0
       const unitPrice = formatPrice(item.price)
@@ -55,8 +60,68 @@ export default function Cart() {
     ].join('\n')
 
     const phone = '2348064013822'
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
-    window.open(url, '_blank', 'noopener,noreferrer')
+    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+  }
+
+  const handleCheckout = async () => {
+    if (items.length === 0 || checkingOut) return
+    setCheckoutError('')
+
+    const token = getToken()
+    if (!token) {
+      // Require login before checkout; return to cart after sign-in
+      navigate(`/signin?redirect=${encodeURIComponent(location.pathname + location.search)}`)
+      return
+    }
+
+    setCheckingOut(true)
+    const apiBase = process.env.REACT_APP_API_URL
+    try {
+      // Save order to database, then send to WhatsApp
+      if (!apiBase) {
+        throw new Error('Checkout service is not configured (missing API URL).')
+      }
+
+      const payload = {
+        items: items.map((item) => ({
+          product: String(item.productId),
+          quantity: item.qty || 1,
+          name: item.name,
+          image: item.image,
+          price: item.price,
+        })),
+      }
+
+      const res = await fetch(`${apiBase}/orders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      })
+
+      if (res.status === 401) {
+        navigate(`/signin?redirect=${encodeURIComponent(location.pathname + location.search)}`)
+        return
+      }
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        const msg = Array.isArray(data?.message) ? data.message[0] : (data?.message || 'Could not save your order. Please try again.')
+        throw new Error(msg)
+      }
+
+      // Send to WhatsApp
+      const url = buildWhatsAppUrl()
+      window.open(url, '_blank', 'noopener,noreferrer')
+      clear()
+    } catch (err) {
+      console.error('Checkout failed:', err)
+      setCheckoutError(err.message || 'Checkout failed. Please try again.')
+    } finally {
+      setCheckingOut(false)
+    }
   }
 
   return (
@@ -196,15 +261,23 @@ export default function Cart() {
               : 'Shipping and taxes calculated at checkout.'}
           </p>
 
+          {checkoutError && (
+            <p className="mt-3 text-sm text-red-600">{checkoutError}</p>
+          )}
+
           {/* CHECKOUT BUTTON */}
           <button
             type="button"
             onClick={handleCheckout}
             className="mt-6 w-full bg-[#265073] hover:bg-[#1f3e59] transition text-white py-2.5 sm:py-3 rounded-md font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={items.length === 0}
+            disabled={items.length === 0 || checkingOut}
           >
-            Checkout on WhatsApp
+            {checkingOut ? 'Placing order...' : 'Checkout on WhatsApp'}
           </button>
+
+          <p className="mt-3 text-xs text-gray-500 text-center">
+            You’ll be asked to sign in before checkout. Your order is saved and then sent to WhatsApp.
+          </p>
 
         </div>
 

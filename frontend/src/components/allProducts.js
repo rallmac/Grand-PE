@@ -1,6 +1,8 @@
 import { Bell, Mic, Search, Heart, ShoppingCart, Home, User, X } from "lucide-react";
 import { useEffect, useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../lib/cart';
+import { isLoggedIn } from '../lib/auth';
 import Navbar from './Navbar';
 
 
@@ -96,7 +98,9 @@ export default function AllProducts() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedProduct]);
 
-  const { items: cartItems, addItem } = useCart();
+  const { items: cartItems, addItem, setPendingAddItem } = useCart();
+  const navigate = useNavigate();
+  const location = useLocation();
   const cartCount = cartItems.reduce((sum, i) => sum + (i.qty || 0), 0);
 
   const getProductId = (item) => String(item?._id || item?.id || item?.name || '');
@@ -119,13 +123,19 @@ export default function AllProducts() {
 
   const handleAddToCart = (item) => {
     const productId = getProductId(item);
-    addItem({
+    const cartItem = {
       productId,
       name: item.name,
       price: "Negotiable",
       image: item.image,
       qty: 1,
-    });
+    };
+    if (!isLoggedIn()) {
+      setPendingAddItem(cartItem);
+      navigate(`/signin?redirect=${encodeURIComponent(location.pathname + location.search)}`);
+      return;
+    }
+    addItem(cartItem);
   };
 
   const getProductDate = (item) => {

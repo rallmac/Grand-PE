@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import { useState, useEffect } from "react";
 
@@ -25,6 +25,9 @@ export default function SignInForm() {
     useState("");
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const rawRedirect = new URLSearchParams(location.search).get('redirect') || '/home';
+  const redirectTo = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/home';
 
   // REDIRECT IF ALREADY LOGGED IN
   useEffect(() => {
@@ -91,60 +94,31 @@ export default function SignInForm() {
       );
 
       // TOKEN
-      const token =
-        res.data.access_token;
+      const token = res.data.access_token;
 
       // USER DATA
       const userData = {
-
-        firstName:
-          res.data?.user?.firstName || "",
-
-        lastName:
-          res.data?.user?.lastName || "",
-
-        userName:
-          res.data?.user?.userName || "",
-
-        email:
-          res.data?.user?.email || "",
-
-        profilePhoto:
-          res.data?.user?.profilePhoto || "",
-
-        token:
-          res.data?.access_token || "",
-
+        firstName: res.data?.user?.firstName || "",
+        lastName: res.data?.user?.lastName || "",
+        userName: res.data?.user?.userName || "",
+        email: res.data?.user?.email || "",
+        profilePhoto: res.data?.user?.profilePhoto || "",
+        token: res.data?.access_token || "",
       };
 
-      // SAVE TOKEN
+      // SAVE TOKEN + USER (always keep token in localStorage for API calls)
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(userData));
       if (remember) {
-
-        localStorage.setItem(
-          "user",
-          JSON.stringify(userData)
-        );
-
+        // keep a durable session
+        sessionStorage.removeItem("token");
       } else {
-
-        sessionStorage.setItem(
-          "token",
-          token
-        );
-
+        // mirror in sessionStorage for existing checks; logout clears both
+        sessionStorage.setItem("token", token);
       }
 
-      // SAVE USER
-      localStorage.setItem(
-        "user",
-        JSON.stringify(userData)
-      );
-
-      // NAVIGATE
-      navigate("/home");
-
-      // REFRESH HEADER STATE
-      window.location.reload();
+      // NAVIGATE (back to intended page, e.g. cart after add-to-cart prompt)
+      navigate(redirectTo, { replace: true });
 
     } catch (err) {
 
@@ -368,7 +342,7 @@ export default function SignInForm() {
               Don’t have an account?{" "}
 
               <Link
-                to="/register"
+                to={`/register?redirect=${encodeURIComponent(redirectTo)}`}
                 className="font-semibold text-[#265073] hover:underline"
               >
 
