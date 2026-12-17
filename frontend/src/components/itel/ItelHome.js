@@ -1,6 +1,9 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 function ItelHome() {
+  const navigate = useNavigate();
+
   return (
     <section
       id="itel-home"
@@ -57,7 +60,12 @@ function ItelHome() {
         >
 
           {/* Product image */}
-          <div className="flex items-center justify-center px-4 py-6 md:px-10 md:py-10">
+          <button
+            type="button"
+            onClick={() => navigate("/all-products")}
+            className="flex w-full items-center justify-center px-4 py-6 md:px-10 md:py-10"
+            aria-label="View solar products"
+          >
             <img
               src="/images/itel/ITEL%20Power%20Tank.png"
               alt="itel Power Tank solar power system"
@@ -74,7 +82,7 @@ function ItelHome() {
                 lg:h-[480px]
               "
             />
-          </div>
+          </button>
 
 
           {/* Image content */}
@@ -111,6 +119,7 @@ function ItelHome() {
 
             <button
               type="button"
+              onClick={() => navigate("/all-products")}
               className="
                 flex
                 items-center

@@ -1,9 +1,20 @@
 import React from "react";
 
-function FeaturedProduct({ name, description, image, mobileImage }) {
+function FeaturedProduct({ name, description, image, mobileImage, category = "Product", onSelect }) {
+  const handleSelect = () => onSelect?.({ name, description, image, category });
+
   return (
     <article
-      className="
+      onClick={handleSelect}
+      onKeyDown={(e) => {
+        if ((e.key === "Enter" || e.key === " ") && onSelect) {
+          e.preventDefault();
+          handleSelect();
+        }
+      }}
+      role={onSelect ? "button" : undefined}
+      tabIndex={onSelect ? 0 : undefined}
+      className={`
         col-span-2
         flex
         min-h-[170px]
@@ -14,13 +25,14 @@ function FeaturedProduct({ name, description, image, mobileImage }) {
         bg-white
         px-4
         py-4
+        ${onSelect ? "cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#265073]/20" : ""}
 
         md:col-span-3
         md:min-h-[340px]
         md:rounded-[22px]
         md:px-[58px]
         md:py-6
-      "
+      `}
     >
       {/* Text */}
       <div
@@ -64,6 +76,10 @@ function FeaturedProduct({ name, description, image, mobileImage }) {
 
         <button
           type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleSelect();
+          }}
           className="
             flex
             items-center

@@ -1,30 +1,43 @@
-import React from "react";
+import React, { useState } from "react";
 import HotProductCard from "./HotProductCard";
+import ProductDetailsPopup from "../ProductDetailsPopup";
 
 const hotProducts = [
   {
     name: "1.6KW Hybrid Inverter",
     description: "Reliable Power for Everyday Needs",
     image: "/images/itel/ITEL%201.6KW%20Hybrid%20Inverter.png",
+    category: "Inverters",
   },
   {
     name: "10KWH 48V Battery",
     description: "Long-Lasting Energy Storage",
     image: "/images/itel/ITEL%2010KWH%2048V%20Battery.png",
+    category: "Batteries",
   },
   {
     name: "620W PV Panel",
     description: "High-Efficiency Solar Harvesting",
     image: "/images/itel/Itel%20620W%20PV%20Panel.png",
+    category: "Solar Panels",
   },
   {
     name: "Power Go Pro",
     description: "Portable Power, Anywhere You Go",
     image: "/images/itel/ITEL%20Power%20Go%20Pro.png",
+    category: "All-In-One",
   },
 ];
 
 function HotProducts() {
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const featuredProduct = {
+    name: "Power Tank 1000W",
+    description: "Heavy-Duty Backup Power",
+    image: "/images/itel/ITEL%20Power%20Tank%201000W.png",
+    category: "All-In-One",
+  };
+
   return (
     <section className="bg-[#f5f5f5] px-3 pb-8 pt-5 md:px-4 md:pb-[75px] md:pt-8">
       <div className="mx-auto w-full max-w-[1200px]">
@@ -61,6 +74,15 @@ function HotProducts() {
 
           {/* Featured solar product */}
           <article
+            onClick={() => setSelectedProduct(featuredProduct)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setSelectedProduct(featuredProduct);
+              }
+            }}
+            role="button"
+            tabIndex={0}
             className="
               relative
               col-span-2
@@ -69,6 +91,12 @@ function HotProducts() {
               overflow-hidden
               rounded-[16px]
               bg-white
+              cursor-pointer
+              transition
+              hover:shadow-md
+              focus:outline-none
+              focus:ring-2
+              focus:ring-[#265073]/20
 
               md:col-span-1
               md:row-span-2
@@ -79,8 +107,8 @@ function HotProducts() {
 
             {/* Product image */}
             <img
-              src="/images/itel/ITEL%20Power%20Tank%201000W.png"
-              alt="ITEL Power Tank 1000W"
+              src={featuredProduct.image}
+              alt={featuredProduct.name}
               className="
                 absolute
                 inset-0
@@ -147,6 +175,10 @@ function HotProducts() {
 
               <button
                 type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedProduct(featuredProduct);
+                }}
                 className="
                   mt-4
                   flex
@@ -182,10 +214,12 @@ function HotProducts() {
             <HotProductCard
               key={product.name}
               {...product}
+              onSelect={setSelectedProduct}
             />
           ))}
         </div>
       </div>
+      <ProductDetailsPopup product={selectedProduct} onClose={() => setSelectedProduct(null)} />
     </section>
   );
 }

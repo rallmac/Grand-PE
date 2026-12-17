@@ -151,7 +151,7 @@ export default function AllProducts() {
   const sectionTitle = activeTab === "all" ? "New Arrivals" : activeTabLabel;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
 
       {/* NAVBAR (Desktop + Mobile) */}
       <header className="bg-white shadow-sm sticky top-0 z-50">
@@ -222,7 +222,7 @@ export default function AllProducts() {
       <Navbar />
 
       {/* MAIN CONTENT */}
-      <main className="max-w-7xl mx-auto px-4 py-6">
+      <main className="max-w-7xl mx-auto px-4 pt-6 pb-28 md:pb-6">
 
         {/* HERO */}
         <div className="relative rounded-2xl overflow-hidden">
@@ -370,7 +370,7 @@ export default function AllProducts() {
         const selectedCartQty = getCartQty(selectedId);
         return (
           <div
-            className="fixed inset-0 z-[100] overflow-y-auto bg-black/50 p-2 sm:p-4"
+            className="fixed inset-0 z-[100] overflow-auto bg-black/50 p-2 sm:p-4"
             onClick={() => setSelectedProduct(null)}
             role="dialog"
             aria-modal="true"
@@ -390,7 +390,7 @@ export default function AllProducts() {
                   <X size={18} />
                 </button>
 
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
                 <div className="grid gap-0 md:grid-cols-2 md:h-full">
                   <div className="bg-gray-50 p-3 sm:p-4 md:p-6 flex items-center justify-center">
                     <img

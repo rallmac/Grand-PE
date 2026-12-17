@@ -1,19 +1,29 @@
 import React from "react";
 
-function ProductCard({ name, description, image }) {
+function ProductCard({ name, description, image, category = "Product", onSelect }) {
   return (
     <article
-      className="
+      onClick={() => onSelect?.({ name, description, image, category })}
+      onKeyDown={(e) => {
+        if ((e.key === "Enter" || e.key === " ") && onSelect) {
+          e.preventDefault();
+          onSelect({ name, description, image, category });
+        }
+      }}
+      role={onSelect ? "button" : undefined}
+      tabIndex={onSelect ? 0 : undefined}
+      className={`
         flex
         min-h-[147px]
         flex-col
         overflow-hidden
         rounded-[14px]
         bg-white
+        ${onSelect ? "cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#265073]/20" : ""}
 
         md:min-h-[325px]
         md:rounded-[20px]
-      "
+      `}
     >
       {/* Product image */}
       <div

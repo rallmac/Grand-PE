@@ -1,6 +1,9 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 function ItelHero() {
+  const navigate = useNavigate();
+
   return (
     <section
       id="top"
@@ -11,34 +14,39 @@ function ItelHero() {
         bg-white
       "
     >
+      <button
+        type="button"
+        onClick={() => navigate("/all-products")}
+        className="block w-full cursor-pointer text-left"
+        aria-label="Go to all products"
+      >
+        {/* Hero image */}
+        <picture className="block w-full">
 
-      {/* Hero image */}
-      <picture className="block w-full">
+          {/* Mobile hero */}
+          <source
+            media="(max-width: 767px)"
+            srcSet="/images/itel/mobile_grand_pe_solar_panels_banner.png"
+          />
 
-        {/* Mobile hero */}
-        <source
-          media="(max-width: 767px)"
-          srcSet="/images/itel/mobile_grand_pe_solar_panels_banner.png"
-        />
+          {/* Desktop hero */}
+          <img
+            src="/images/itel/grand_pe_solar_panels_banner.png"
+            alt="itel solar panels banner"
+            className="
+              block
+              h-auto
+              min-h-[260px]
+              w-full
+              object-cover
+              object-center
+              md:min-h-[420px]
+              lg:min-h-[560px]
+            "
+          />
 
-        {/* Desktop hero */}
-        <img
-          src="/images/itel/grand_pe_solar_panels_banner.png"
-          alt="itel solar panels banner"
-          className="
-            block
-            h-auto
-            min-h-[260px]
-            w-full
-            object-cover
-            object-center
-            md:min-h-[420px]
-            lg:min-h-[560px]
-          "
-        />
-
-      </picture>
-
+        </picture>
+      </button>
 
       {/* Slider indicators */}
       <div

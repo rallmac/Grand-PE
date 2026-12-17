@@ -1,6 +1,9 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 function ExploreItel() {
+  const navigate = useNavigate();
+
   return (
     <section className="relative min-h-[215px] overflow-hidden bg-[#0f172a] md:min-h-[430px]">
       <img
@@ -18,6 +21,7 @@ function ExploreItel() {
         <button
           type="button"
           aria-label="Explore itel solar products"
+          onClick={() => navigate("/all-products")}
           className="flex items-center gap-3 rounded-full border border-white/80 bg-white/10 px-5 py-2 text-[10px] font-medium backdrop-blur-[2px] transition hover:bg-white/20 md:px-7 md:py-3 md:text-[13px]"
         >
           <span>Learn More</span>

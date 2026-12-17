@@ -1,23 +1,30 @@
 import React from "react";
 
-function HotProductCard({
-  name,
-  description,
-  image,
-}) {
+function HotProductCard({ name, description, image, category = "Product", onSelect }) {
+  const product = { name, description, image, category };
   return (
     <article
-      className="
+      onClick={() => onSelect?.(product)}
+      onKeyDown={(e) => {
+        if ((e.key === "Enter" || e.key === " ") && onSelect) {
+          e.preventDefault();
+          onSelect(product);
+        }
+      }}
+      role={onSelect ? "button" : undefined}
+      tabIndex={onSelect ? 0 : undefined}
+      className={`
         flex
         min-h-[180px]
         flex-col
         overflow-hidden
         rounded-[16px]
         bg-white
+        ${onSelect ? "cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#265073]/20" : ""}
 
         md:min-h-[265px]
         md:rounded-[20px]
-      "
+      `}
     >
       {/* Product image */}
       <div

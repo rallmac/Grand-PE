@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import NewsList from "./NewsList";
 
 const news = [
@@ -9,6 +10,8 @@ const news = [
 ];
 
 function NewsSection() {
+  const navigate = useNavigate();
+
   return (
     <section
       className="
@@ -75,7 +78,12 @@ function NewsSection() {
               md:order-2
             "
           >
-            <div className="overflow-hidden rounded-[24px] bg-[#f5f5f5] md:rounded-[28px]">
+            <button
+              type="button"
+              onClick={() => navigate("/all-products")}
+              className="block w-full overflow-hidden rounded-[24px] bg-[#f5f5f5] md:rounded-[28px]"
+              aria-label="View all products"
+            >
               <img
                 src="/images/itel/itel_power_tank_solar_power.png"
                 alt="itel solar power equipment"
@@ -91,7 +99,7 @@ function NewsSection() {
                   md:p-6
                 "
               />
-            </div>
+            </button>
           </div>
 
         </div>
