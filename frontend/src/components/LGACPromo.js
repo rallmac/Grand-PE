@@ -67,7 +67,7 @@ function formatNGN(price) {
 }
 
 export default function LGACPromo() {
-  const { items, addItem, setPendingAddItem } = useCart()
+  const { addItem, setPendingAddItem, getOrderableQty } = useCart()
   const navigate = useNavigate()
   const location = useLocation()
   const [selected, setSelected] = useState(null)
@@ -92,7 +92,7 @@ export default function LGACPromo() {
     }
   }, [emblaApi, onSelect])
 
-  const getQty = (id) => items.find((i) => String(i.productId) === String(id))?.qty || 0
+  const getQty = (id) => getOrderableQty(id)
   const handleAddToCart = (item) => {
     const cartItem = {
       productId: item.id,

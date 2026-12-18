@@ -19,8 +19,8 @@ const categoryLinks = [
 ]
 
 export default function Navbar() {
-  const { items } = useCart()
-  const count = items.reduce((sum, i) => sum + (i.qty || 0), 0)
+  const { orderableItems } = useCart()
+  const count = orderableItems.reduce((sum, i) => sum + (i.qty || 0), 0)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false)
   const scrollRef = useRef(null)

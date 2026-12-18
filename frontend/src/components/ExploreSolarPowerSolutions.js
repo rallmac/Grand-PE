@@ -127,7 +127,7 @@ export default function ExploreSolarPowerSolutions() {
     fetchProducts()
   }, [])
 
-  const { items, addItem, setPendingAddItem } = useCart()
+  const { addItem, setPendingAddItem, getOrderableQty } = useCart()
   const navigate = useNavigate()
   const location = useLocation()
   const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', loop: false, containScroll: 'trimSnaps' })
@@ -151,7 +151,7 @@ export default function ExploreSolarPowerSolutions() {
     }
   }, [emblaApi, onSelect])
 
-  const getQty = (id) => items.find((i) => String(i.productId) === String(id))?.qty || 0
+  const getQty = (id) => getOrderableQty(id)
   const handleAddToCart = (item) => {
     const productId = item.id || item._id || item.name
     const cartItem = {

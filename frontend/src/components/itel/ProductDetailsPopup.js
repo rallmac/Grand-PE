@@ -13,7 +13,7 @@ function getProductId(item) {
 }
 
 export default function ProductDetailsPopup({ product, onClose }) {
-  const { items: cartItems, addItem, setPendingAddItem } = useCart();
+  const { addItem, setPendingAddItem, getOrderableQty } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -29,8 +29,7 @@ export default function ProductDetailsPopup({ product, onClose }) {
   if (!product) return null;
 
   const productId = getProductId(product);
-  const cartItem = cartItems.find((i) => String(i.productId) === String(productId));
-  const cartQty = cartItem?.qty || 0;
+  const cartQty = getOrderableQty(productId);
 
   const handleAddToCart = () => {
     const cartItem = {

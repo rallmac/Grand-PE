@@ -98,16 +98,13 @@ export default function AllProducts() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedProduct]);
 
-  const { items: cartItems, addItem, setPendingAddItem } = useCart();
+  const { orderableItems, addItem, setPendingAddItem, getOrderableQty } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-  const cartCount = cartItems.reduce((sum, i) => sum + (i.qty || 0), 0);
+  const cartCount = orderableItems.reduce((sum, i) => sum + (i.qty || 0), 0);
 
   const getProductId = (item) => String(item?._id || item?.id || item?.name || '');
-  const getCartQty = (productId) => {
-    const found = cartItems.find((i) => String(i.productId) === String(productId));
-    return found?.qty || 0;
-  };
+  const getCartQty = (productId) => getOrderableQty(productId);
   const getLikeCount = (productId) => (likedProducts[productId] ? 1 : 0);
   const toggleLike = (productId) => {
     setLikedProducts((prev) => {

@@ -12,7 +12,7 @@ function formatPrice(price) {
 }
 
 export default function FeaturedProduct({ product }) {
-  const { items, addItem, setPendingAddItem } = useCart()
+  const { addItem, setPendingAddItem, getOrderableQty } = useCart()
   const navigate = useNavigate()
   const location = useLocation()
   const [open, setOpen] = useState(false)
@@ -20,7 +20,7 @@ export default function FeaturedProduct({ product }) {
   if (!product) return null
 
   const productId = String(product.id || product._id || product.name || 'featured-product')
-  const cartQty = items.find((i) => String(i.productId) === productId)?.qty || 0
+  const cartQty = getOrderableQty(productId)
 
   const handleAddToCart = (p) => {
     const cartItem = {

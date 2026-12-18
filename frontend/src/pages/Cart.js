@@ -20,22 +20,24 @@ function getNumericPrice(price) {
 }
 
 export default function Cart() {
-  const { items, removeItem, updateQty, clear } = useCart()
+  const { items, orderableItems, removeItem, updateQty, markOrdered, clear } = useCart()
   const [checkingOut, setCheckingOut] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
   const navigate = useNavigate()
   const location = useLocation()
 
-  const numericSubtotal = items.reduce((sum, item) => {
+  const cartCount = items.reduce((sum, item) => sum + (item.qty || 0), 0)
+  const orderedLineCount = items.length - orderableItems.length
+  const numericSubtotal = orderableItems.reduce((sum, item) => {
     const price = getNumericPrice(item.price)
     return price !== null ? sum + price * (item.qty || 0) : sum
   }, 0)
 
-  const hasNegotiableItems = items.some((item) => getNumericPrice(item.price) === null)
-  const totalCount = items.reduce((sum, item) => sum + (item.qty || 0), 0)
+  const hasNegotiableItems = orderableItems.some((item) => getNumericPrice(item.price) === null)
+  const totalCount = orderableItems.reduce((sum, item) => sum + (item.qty || 0), 0)
 
   const buildWhatsAppUrl = () => {
-    const lines = items.map((item, index) => {
+    const lines = orderableItems.map((item, index) => {
       const qty = item.qty || 0
       const unitPrice = formatPrice(item.price)
       const numeric = getNumericPrice(item.price)
@@ -64,8 +66,12 @@ export default function Cart() {
   }
 
   const handleCheckout = async () => {
-    if (items.length === 0 || checkingOut) return
+    if (orderableItems.length === 0 || checkingOut) return
     setCheckoutError('')
+    const submittedLines = orderableItems.map((item) => ({
+      lineId: item.lineId || item.productId,
+      qty: item.qty || 1,
+    }))
 
     const token = getToken()
     if (!token) {
@@ -82,8 +88,9 @@ export default function Cart() {
         throw new Error('Checkout service is not configured (missing API URL).')
       }
 
+      // Only new (not yet ordered) items go into this order.
       const payload = {
-        items: items.map((item) => ({
+        items: orderableItems.map((item) => ({
           product: String(item.productId),
           quantity: item.qty || 1,
           name: item.name,
@@ -112,10 +119,12 @@ export default function Cart() {
         throw new Error(msg)
       }
 
-      // Send to WhatsApp
+      // Send to WhatsApp, then flag just these lines as ordered. They stay in
+      // the cart until the user removes them; re-adding a product creates a
+      // fresh line that can be ordered again.
       const url = buildWhatsAppUrl()
       window.open(url, '_blank', 'noopener,noreferrer')
-      clear()
+      markOrdered(submittedLines)
     } catch (err) {
       console.error('Checkout failed:', err)
       setCheckoutError(err.message || 'Checkout failed. Please try again.')
@@ -146,7 +155,10 @@ export default function Cart() {
           )}
         </div>
         <p className="mt-1 text-sm text-gray-500">
-          {totalCount} {totalCount === 1 ? 'item' : 'items'}
+          {cartCount} {cartCount === 1 ? 'item' : 'items'} in cart
+          {orderedLineCount > 0 && (
+            <span> · {orderedLineCount} {orderedLineCount === 1 ? 'line' : 'lines'} already ordered</span>
+          )}
         </p>
 
         {/* PRODUCTS */}
@@ -171,7 +183,7 @@ export default function Cart() {
 
               return (
                 <div
-                  key={product.productId}
+                  key={product.lineId || product.productId}
                   className="flex flex-col sm:flex-row gap-4 border-b border-gray-200 pb-4"
                 >
 
@@ -186,9 +198,16 @@ export default function Cart() {
                   <div className="flex flex-1 flex-col justify-between gap-3">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="text-gray-900 font-medium text-base sm:text-lg">
-                          {product.name}
-                        </h3>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-gray-900 font-medium text-base sm:text-lg">
+                            {product.name}
+                          </h3>
+                          {product.ordered && (
+                            <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+                              Ordered
+                            </span>
+                          )}
+                        </div>
                         <p className="text-gray-500 text-sm mt-1">
                           Price: {formatPrice(product.price)}
                         </p>
@@ -196,7 +215,7 @@ export default function Cart() {
 
                       <button
                         type="button"
-                        onClick={() => removeItem(product.productId)}
+                        onClick={() => removeItem(product.lineId || product.productId)}
                         className="text-sm text-gray-500 hover:text-red-600 transition"
                       >
                         Remove
@@ -204,34 +223,43 @@ export default function Cart() {
                     </div>
 
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-gray-500">Qty</span>
-                        <div className="inline-flex items-center rounded-md border border-gray-200 overflow-hidden">
-                          <button
-                            type="button"
-                            onClick={() => updateQty(product.productId, Math.max(1, (product.qty || 1) - 1))}
-                            className="px-3 py-1.5 text-gray-700 hover:bg-gray-50"
-                            aria-label={`Decrease quantity for ${product.name}`}
-                          >
-                            -
-                          </button>
-                          <span className="px-3 py-1.5 text-sm font-medium text-gray-900 min-w-[40px] text-center">
-                            {product.qty || 0}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => updateQty(product.productId, (product.qty || 0) + 1)}
-                            className="px-3 py-1.5 text-gray-700 hover:bg-gray-50"
-                            aria-label={`Increase quantity for ${product.name}`}
-                          >
-                            +
-                          </button>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-gray-500">Qty</span>
+                          <div className="inline-flex items-center rounded-md border border-gray-200 overflow-hidden">
+                            <button
+                              type="button"
+                              disabled={product.ordered}
+                              onClick={() => updateQty(product.lineId || product.productId, Math.max(1, (product.qty || 1) - 1))}
+                              className="px-3 py-1.5 text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                              aria-label={`Decrease quantity for ${product.name}`}
+                            >
+                              -
+                            </button>
+                            <span className="px-3 py-1.5 text-sm font-medium text-gray-900 min-w-[40px] text-center">
+                              {product.qty || 0}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={product.ordered}
+                              onClick={() => updateQty(product.lineId || product.productId, (product.qty || 0) + 1)}
+                              className="px-3 py-1.5 text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                              aria-label={`Increase quantity for ${product.name}`}
+                            >
+                              +
+                            </button>
+                          </div>
                         </div>
+                        {product.ordered && (
+                          <p className="mt-1 text-xs text-green-700">
+                            Part of a placed order. Add this product again to order more.
+                          </p>
+                        )}
                       </div>
 
                       <div className="text-left sm:text-right">
-                        <p className="text-xs text-gray-500">Line total</p>
-                        <p className="text-[#265073] font-semibold">
+                        <p className="text-xs text-gray-500">{product.ordered ? 'Ordered total' : 'Line total'}</p>
+                        <p className={`font-semibold ${product.ordered ? 'text-green-700' : 'text-[#265073]'}`}>
                           {lineTotal !== null ? `₦${lineTotal.toLocaleString('en-NG')}` : 'Negotiable'}
                         </p>
                       </div>
@@ -246,20 +274,24 @@ export default function Cart() {
         {/* FOOTER */}
         <div className="mt-6 border-t border-gray-200 pt-6">
 
-          <div className="flex justify-between text-gray-900 font-medium text-sm sm:text-base">
-            <span>Subtotal</span>
-            <span>
-              {hasNegotiableItems
-                ? `₦${numericSubtotal.toLocaleString('en-NG')} + Negotiable item(s)`
-                : `₦${numericSubtotal.toLocaleString('en-NG')}`}
-            </span>
-          </div>
+          {orderableItems.length > 0 && (
+            <>
+              <div className="flex justify-between text-gray-900 font-medium text-sm sm:text-base">
+                <span>Subtotal (new items)</span>
+                <span>
+                  {hasNegotiableItems
+                    ? `₦${numericSubtotal.toLocaleString('en-NG')} + Negotiable item(s)`
+                    : `₦${numericSubtotal.toLocaleString('en-NG')}`}
+                </span>
+              </div>
 
-          <p className="text-gray-500 text-xs sm:text-sm mt-1">
-            {hasNegotiableItems
-              ? 'Some items are negotiable, so the final total will be confirmed during checkout.'
-              : 'Shipping and taxes calculated at checkout.'}
-          </p>
+              <p className="text-gray-500 text-xs sm:text-sm mt-1">
+                {hasNegotiableItems
+                  ? 'Some items are negotiable, so the final total will be confirmed during checkout.'
+                  : 'Shipping and taxes calculated at checkout.'}
+              </p>
+            </>
+          )}
 
           {checkoutError && (
             <p className="mt-3 text-sm text-red-600">{checkoutError}</p>
@@ -270,13 +302,21 @@ export default function Cart() {
             type="button"
             onClick={handleCheckout}
             className="mt-6 w-full bg-[#265073] hover:bg-[#1f3e59] transition text-white py-2.5 sm:py-3 rounded-md font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={items.length === 0 || checkingOut}
+            disabled={orderableItems.length === 0 || checkingOut}
           >
-            {checkingOut ? 'Placing order...' : 'Checkout on WhatsApp'}
+            {checkingOut
+              ? 'Placing order...'
+              : orderableItems.length > 0
+                ? 'Checkout on WhatsApp'
+                : orderedLineCount > 0
+                  ? 'Add a new item to checkout'
+                  : 'Checkout on WhatsApp'}
           </button>
 
           <p className="mt-3 text-xs text-gray-500 text-center">
-            You’ll be asked to sign in before checkout. Your order is saved and then sent to WhatsApp.
+            {orderedLineCount > 0
+              ? 'Ordered items stay in your cart until you remove them. Add a new item to place another order.'
+              : 'You’ll be asked to sign in before checkout. Your order is saved and then sent to WhatsApp.'}
           </p>
 
         </div>
